@@ -1,0 +1,41 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_upload_ok",
+      "title": "Menyimpan file gambar sah ke disk public folder covers dan mengembalikan cover_url (201)",
+      "topicTag": "Upload File & Storage",
+      "testMatch": "uploads valid image to public disk and returns cover_url",
+      "weight": 25,
+      "passFeedback": "Upload gambar ke Storage disk public dan pembentukan cover_url berjalan baik.",
+      "failFeedback": "Simpan via $request->file('cover')->store('covers', 'public') dan kembalikan Storage::disk('public')->url($path)."
+    },
+    {
+      "id": "c2_reject_non_image",
+      "title": "Menolak file selain gambar (jpg/jpeg/png/webp) dengan status 422",
+      "topicTag": "Validasi Gambar",
+      "testMatch": "rejects non-image files with 422",
+      "weight": 25,
+      "passFeedback": "Validasi MIME gambar menolak file non-gambar dengan status 422.",
+      "failFeedback": "Gunakan aturan validasi file|image|mimes:jpg,jpeg,png,webp pada field cover."
+    },
+    {
+      "id": "c3_reject_size_range",
+      "title": "Menolak gambar di luar rentang ukuran 10 KB sampai 2048 KB (422)",
+      "topicTag": "Validasi Gambar",
+      "testMatch": "rejects images smaller than 10KB or larger than 2048KB with 422",
+      "weight": 25,
+      "passFeedback": "Aturan between:10,2048 (KB) menolak file terlalu kecil maupun terlalu besar.",
+      "failFeedback": "Pasang aturan between:10,2048 pada validasi field cover (dalam kilobyte)."
+    },
+    {
+      "id": "c4_delete_storage",
+      "title": "Menghapus record sekaligus file fisik di Storage disk public",
+      "topicTag": "Upload File & Storage",
+      "testMatch": "deletes poster record and physical file from public storage",
+      "weight": 25,
+      "passFeedback": "Penghapusan record beserta file fisiknya di Storage berhasil tanpa menyisakan sampah file.",
+      "failFeedback": "Pada destroy(), panggil Storage::disk('public')->delete($poster->cover_path) sebelum $poster->delete()."
+    }
+  ]
+}

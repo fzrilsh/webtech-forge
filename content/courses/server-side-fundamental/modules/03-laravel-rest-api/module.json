@@ -1,6 +1,6 @@
 {
   "slug": "03-laravel-rest-api",
   "title": "Membangun REST API dengan Laravel",
-  "description": "Membangun endpoint JSON konsisten, validasi 422, relasi Eloquent + JsonResource, autentikasi token, dan transaksi atomik tanpa Blade/SSR.",
+  "description": "Membangun endpoint JSON konsisten, filter & pagination, relasi Eloquent (hasOne, hasMany, belongsToMany), JsonResource, logika bisnis controller, autentikasi Sanctum & multi-entity auth (config/auth.php), upload & validasi file gambar, serta transaksi atomik.",
   "orderIndex": 3
 }

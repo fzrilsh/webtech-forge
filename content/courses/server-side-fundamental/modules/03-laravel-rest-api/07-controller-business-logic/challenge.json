@@ -1,0 +1,16 @@
+{
+  "slug": "07-controller-business-logic",
+  "title": "Logika Bisnis Controller: Kuota Pinjam, Status, & Denda",
+  "summary": "Mengimplementasikan aturan domain perpustakaan di controller: batas maksimal pinjam, stok habis, transisi status, dan denda keterlambatan.",
+  "difficulty": "intermediate",
+  "topicTags": ["Logika Bisnis Controller", "Transisi Status & Denda"],
+  "workspaceType": "multi-file-ide",
+  "evaluatorType": "eval-laravel-pest",
+  "executionPlane": "server",
+  "editableFiles": [
+    "routes/api.php",
+    "app/Http/Controllers/LoanController.php"
+  ],
+  "maxScore": 100,
+  "orderIndex": 7
+}

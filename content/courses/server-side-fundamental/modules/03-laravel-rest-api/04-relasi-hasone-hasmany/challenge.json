@@ -1,0 +1,19 @@
+{
+  "slug": "04-relasi-hasone-hasmany",
+  "title": "Relasi Eloquent: hasOne, hasMany, & belongsTo",
+  "summary": "Mendefinisikan relasi 1-ke-1 (hasOne) dan 1-ke-banyak (hasMany / belongsTo) di model Laravel serta memuatnya dengan eager loading.",
+  "difficulty": "intermediate",
+  "topicTags": ["Relasi Eloquent", "hasOne & hasMany"],
+  "workspaceType": "multi-file-ide",
+  "evaluatorType": "eval-laravel-pest",
+  "executionPlane": "server",
+  "editableFiles": [
+    "routes/api.php",
+    "app/Models/Student.php",
+    "app/Models/Profile.php",
+    "app/Models/Score.php",
+    "app/Http/Controllers/StudentController.php"
+  ],
+  "maxScore": 100,
+  "orderIndex": 4
+}

@@ -1,0 +1,41 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_pagination",
+      "title": "Memecah halaman GET /api/products memakai paginate() dan mengembalikan meta",
+      "topicTag": "Pagination",
+      "testMatch": "paginates products with meta envelope",
+      "weight": 25,
+      "passFeedback": "Pagination berjalan baik dengan format data.items dan meta.",
+      "failFeedback": "Gunakan ->paginate($perPage) dan kembalikan current_page, per_page, total, last_page di key meta."
+    },
+    {
+      "id": "c2_filter_sort",
+      "title": "Menyaring ?search=, ?category=, dan mengurutkan ?sort=price_asc|price_desc",
+      "topicTag": "CRUD & Filter",
+      "testMatch": "filters by search and category and sorts by price",
+      "weight": 25,
+      "passFeedback": "Pencarian, filter kategori, dan pengurutan harga berjalan akurat.",
+      "failFeedback": "Periksa filter query parameter search (LIKE), category, dan sort price_asc/price_desc."
+    },
+    {
+      "id": "c3_delete_conflict",
+      "title": "Menolak penghapusan produk yang masih berelasi order_items dengan status 409",
+      "topicTag": "CRUD & Filter",
+      "testMatch": "prevents deleting a product referenced by order items with 409",
+      "weight": 25,
+      "passFeedback": "Validasi relasi sebelum hapus melindungi integritas data pesanan.",
+      "failFeedback": "Jika $product->orderItems()->exists() bernilai true, kembalikan HTTP 409 sebelum delete()."
+    },
+    {
+      "id": "c4_delete_ok_404",
+      "title": "Menghapus produk aman (200) dan mengembalikan 404 jika ID tidak ditemukan",
+      "topicTag": "CRUD & Filter",
+      "testMatch": "deletes unreferenced product with 200 and returns 404 when missing",
+      "weight": 25,
+      "passFeedback": "Penghapusan aman dan penanganan 404 berfungsi tepat.",
+      "failFeedback": "Kembalikan 404 jika produk tidak ada dan 200 setelah delete() berhasil."
+    }
+  ]
+}

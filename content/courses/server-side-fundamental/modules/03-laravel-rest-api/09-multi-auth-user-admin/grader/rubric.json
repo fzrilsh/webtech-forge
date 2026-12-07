@@ -1,0 +1,41 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_auth_config",
+      "title": "Mengonfigurasi guard 'user' & 'admin' serta provider 'admins' di config/auth.php",
+      "topicTag": "config/auth.php & Sanctum",
+      "testMatch": "configures separate user and admin sanctum guards in auth.php",
+      "weight": 20,
+      "passFeedback": "Konfigurasi multi-guard dan multi-provider di config/auth.php sudah tepat.",
+      "failFeedback": "Tambahkan guard 'user' & 'admin' (driver sanctum) dan provider 'admins' (model Admin::class) di config/auth.php."
+    },
+    {
+      "id": "c2_user_guard",
+      "title": "Login User dan melindungi /api/user/me dengan middleware auth:user",
+      "topicTag": "Multi-Entity Auth",
+      "testMatch": "authenticates user and accesses /api/user/me via auth:user",
+      "weight": 25,
+      "passFeedback": "Autentikasi entitas User melalui guard auth:user berjalan baik.",
+      "failFeedback": "Periksa MultiAuthController@userLogin, userMe, dan middleware('auth:user')."
+    },
+    {
+      "id": "c3_admin_guard",
+      "title": "Login Admin dan melindungi /api/admin/dashboard dengan middleware auth:admin",
+      "topicTag": "Multi-Entity Auth",
+      "testMatch": "authenticates admin and accesses /api/admin/dashboard via auth:admin",
+      "weight": 25,
+      "passFeedback": "Autentikasi entitas Admin melalui guard auth:admin berjalan baik.",
+      "failFeedback": "Pastikan model Admin memakai HasApiTokens serta middleware('auth:admin') pada /admin/dashboard."
+    },
+    {
+      "id": "c4_cross_guard_isolation",
+      "title": "Menolak token lintas entitas (token User ditolak di admin, token Admin ditolak di user)",
+      "topicTag": "config/auth.php & Sanctum",
+      "testMatch": "blocks cross-guard token access between user and admin",
+      "weight": 30,
+      "passFeedback": "Isolasi guard Sanctum menolak token lintas entitas dengan status 401.",
+      "failFeedback": "Pastikan tiap guard menunjuk provider masing-masing ('users' dan 'admins') serta route memakai auth:user / auth:admin."
+    }
+  ]
+}

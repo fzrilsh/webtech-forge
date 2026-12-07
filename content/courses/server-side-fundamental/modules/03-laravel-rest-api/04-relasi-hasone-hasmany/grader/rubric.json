@@ -1,0 +1,41 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_relations_methods",
+      "title": "Mendefinisikan method relasi hasOne, hasMany, dan belongsTo di model",
+      "topicTag": "Relasi Eloquent",
+      "testMatch": "defines hasOne, hasMany, and belongsTo Eloquent relationships",
+      "weight": 25,
+      "passFeedback": "Seluruh method relasi HasOne, HasMany, dan BelongsTo terdefinisi dengan benar.",
+      "failFeedback": "Pastikan Student punya profile() (HasOne) & scores() (HasMany), serta Profile & Score punya student() (BelongsTo)."
+    },
+    {
+      "id": "c2_eager_load_show",
+      "title": "Menampilkan detail siswa dengan with(['profile', 'scores']) dan average_score",
+      "topicTag": "hasOne & hasMany",
+      "testMatch": "shows student with eager loaded profile, scores, and average score",
+      "weight": 30,
+      "passFeedback": "Eager loading profile dan scores serta perhitungan average_score berhasil.",
+      "failFeedback": "Gunakan Student::with(['profile', 'scores'])->find($id) dan hitung average_score."
+    },
+    {
+      "id": "c3_not_found_404",
+      "title": "Mengembalikan status 404 jika siswa tidak ditemukan",
+      "topicTag": "hasOne & hasMany",
+      "testMatch": "returns 404 when student is not found",
+      "weight": 20,
+      "passFeedback": "Penanganan 404 untuk ID siswa yang tidak ada berjalan baik.",
+      "failFeedback": "Jika Student::with(...)->find($id) bernilai null, kembalikan status 404."
+    },
+    {
+      "id": "c4_store_score_relation",
+      "title": "Menambah nilai melalui relasi scores()->create() disertai validasi 0-100",
+      "topicTag": "hasOne & hasMany",
+      "testMatch": "creates a score via hasMany relation and validates score range",
+      "weight": 25,
+      "passFeedback": "Pembuatan data anak lewat relasi hasMany dan validasi rentang nilai 0-100 berhasil.",
+      "failFeedback": "Validasi subject & value (integer min:0 max:100 -> 422), lalu simpan via $student->scores()->create(...)."
+    }
+  ]
+}

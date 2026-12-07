@@ -1,0 +1,50 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_borrow_ok",
+      "title": "Membuat pinjaman baru dan mengurangi stok buku",
+      "topicTag": "Logika Bisnis Controller",
+      "testMatch": "creates a loan and decrements book stock",
+      "weight": 20,
+      "passFeedback": "Pembuatan pinjaman dan pengurangan stok buku berhasil.",
+      "failFeedback": "Saat pinjaman sah dibuat, kurangi stok buku 1 dan kembalikan HTTP 201."
+    },
+    {
+      "id": "c2_out_of_stock",
+      "title": "Menolak peminjaman saat stok buku kosong (409)",
+      "topicTag": "Logika Bisnis Controller",
+      "testMatch": "rejects borrowing when book stock is zero with 409",
+      "weight": 20,
+      "passFeedback": "Penolakan stok kosong dengan status 409 berjalan baik.",
+      "failFeedback": "Periksa $book->stock < 1 sebelum membuat pinjaman dan kembalikan 409."
+    },
+    {
+      "id": "c3_borrow_limit",
+      "title": "Membatasi maksimal 2 pinjaman aktif per anggota (409)",
+      "topicTag": "Logika Bisnis Controller",
+      "testMatch": "enforces max 2 active borrowed loans per member with 409",
+      "weight": 20,
+      "passFeedback": "Aturan kuota maksimal 2 pinjaman aktif per anggota diterapkan dengan benar.",
+      "failFeedback": "Hitung pinjaman aktif (status = 'borrowed') milik member_id; tolak dengan 409 jika >= 2."
+    },
+    {
+      "id": "c4_return_fine",
+      "title": "Menghitung denda keterlambatan (2000/hari) dan mengembalikan stok",
+      "topicTag": "Transisi Status & Denda",
+      "testMatch": "calculates late fine and restores stock on return",
+      "weight": 20,
+      "passFeedback": "Perhitungan denda keterlambatan dan pemulihan stok berjalan akurat.",
+      "failFeedback": "Hitung selisih hari return_date terhadap due_date * 2000 dan tambah kembali stok buku 1."
+    },
+    {
+      "id": "c5_double_return",
+      "title": "Menolak pengembalian ulang pada pinjaman yang sudah returned (409)",
+      "topicTag": "Transisi Status & Denda",
+      "testMatch": "rejects returning an already returned loan with 409",
+      "weight": 20,
+      "passFeedback": "Validasi transisi status mencegah pengembalian ganda dengan status 409.",
+      "failFeedback": "Jika $loan->status === 'returned', tolak permintaan pengembalian ulang dengan 409."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_register",
+      "title": "Registrasi akun baru dengan validasi unique & confirmed lalu terbitkan token (201)",
+      "topicTag": "Laravel Sanctum",
+      "testMatch": "registers a user with validation and issues token",
+      "weight": 25,
+      "passFeedback": "Registrasi user, validasi unik/konfirmasi password, dan pembuatan token berjalan baik.",
+      "failFeedback": "Validasi name, email|unique:users,email, password|min:8|confirmed lalu kembalikan 201 {user, token}."
+    },
+    {
+      "id": "c2_login",
+      "title": "Login user dengan Hash::check (200) dan tolak password salah (401)",
+      "topicTag": "Laravel Sanctum",
+      "testMatch": "logs in valid user and rejects wrong credentials with 401",
+      "weight": 25,
+      "passFeedback": "Validasi kredensial login dan penerbitan token Sanctum berhasil.",
+      "failFeedback": "Cek Hash::check lalu kembalikan 401 jika salah atau 200 {user, token} jika cocok."
+    },
+    {
+      "id": "c3_me",
+      "title": "Melindungi /api/auth/me dengan auth:sanctum dan mengembalikan profil user",
+      "topicTag": "Siklus Autentikasi",
+      "testMatch": "returns authenticated profile on /api/auth/me and rejects guest",
+      "weight": 25,
+      "passFeedback": "Endpoint /api/auth/me terproteksi dengan baik oleh auth:sanctum.",
+      "failFeedback": "Pasang middleware('auth:sanctum') pada GET /auth/me dan kembalikan $request->user()."
+    },
+    {
+      "id": "c4_logout",
+      "title": "Mencabut token aktif saat logout via currentAccessToken()->delete()",
+      "topicTag": "Siklus Autentikasi",
+      "testMatch": "revokes current access token on logout",
+      "weight": 25,
+      "passFeedback": "Logout mencabut token dari database sehingga token lama langsung tertolak 401.",
+      "failFeedback": "Pada POST /auth/logout, panggil $request->user()->currentAccessToken()->delete()."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "slug": "09-multi-auth-user-admin",
+  "title": "Multi-Entity Auth: User & Admin via config/auth.php + Sanctum",
+  "summary": "Mengonfigurasi guard dan provider terpisah di config/auth.php agar model User dan Admin memiliki token Sanctum dan proteksi route masing-masing.",
+  "difficulty": "advanced",
+  "topicTags": ["Multi-Entity Auth", "config/auth.php & Sanctum"],
+  "workspaceType": "multi-file-ide",
+  "evaluatorType": "eval-laravel-pest",
+  "executionPlane": "server",
+  "editableFiles": [
+    "config/auth.php",
+    "app/Models/Admin.php",
+    "routes/api.php",
+    "app/Http/Controllers/MultiAuthController.php"
+  ],
+  "maxScore": 100,
+  "orderIndex": 9
+}

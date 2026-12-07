@@ -1,0 +1,41 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_reject_mime",
+      "title": "Menolak file selain JPG/PNG/WebP saat dipilih dan menyembunyikan preview",
+      "topicTag": "Upload File FormData",
+      "testMatch": "rejects non-image files and hides preview",
+      "weight": 25,
+      "passFeedback": "Validasi tipe file di sisi klien menolak file non-gambar.",
+      "failFeedback": "Periksa file.type agar hanya menerima image/jpeg, image/png, dan image/webp."
+    },
+    {
+      "id": "c2_reject_size",
+      "title": "Menolak gambar di luar rentang ukuran 10 KB sampai 2 MB",
+      "topicTag": "Upload File FormData",
+      "testMatch": "rejects files smaller than 10KB or larger than 2MB",
+      "weight": 25,
+      "passFeedback": "Validasi rentang ukuran file (10 KB sampai 2 MB) di browser berjalan tepat.",
+      "failFeedback": "Periksa file.size >= 10240 && file.size <= 2097152 sebelum membuat preview."
+    },
+    {
+      "id": "c3_live_preview",
+      "title": "Menampilkan preview gambar secara langsung via URL.createObjectURL",
+      "topicTag": "Preview Gambar",
+      "testMatch": "renders live image preview with object URL for valid image",
+      "weight": 25,
+      "passFeedback": "Preview gambar muncul otomatis melalui URL.createObjectURL.",
+      "failFeedback": "Saat gambar sah dipilih, buat URL preview via URL.createObjectURL(file) dan pasang ke <img data-testid=\"image-preview\" />."
+    },
+    {
+      "id": "c4_submit_formdata",
+      "title": "Mengirim FormData (title & cover) ke POST /api/posters dan menampilkan URL hasil",
+      "topicTag": "Upload File FormData",
+      "testMatch": "submits multipart FormData to POST /api/posters and shows success",
+      "weight": 25,
+      "passFeedback": "Pengiriman FormData ke backend dan tampilan cover_url sukses bekerja dengan baik.",
+      "failFeedback": "Buat new FormData(), append 'title' & 'cover', kirim lewat axios.post('/api/posters', formData)."
+    }
+  ]
+}

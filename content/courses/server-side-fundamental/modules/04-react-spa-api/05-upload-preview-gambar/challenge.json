@@ -1,0 +1,13 @@
+{
+  "slug": "05-upload-preview-gambar",
+  "title": "Upload File Gambar, Validasi Ukuran, & Live Preview (FormData)",
+  "summary": "Memvalidasi format dan rentang ukuran gambar di sisi klien, menampilkan preview langsung dengan URL.createObjectURL, lalu mengirimnya lewat multipart FormData.",
+  "difficulty": "intermediate",
+  "topicTags": ["Upload File FormData", "Preview Gambar"],
+  "workspaceType": "sandpack-react",
+  "evaluatorType": "eval-react-vitest",
+  "executionPlane": "server",
+  "editableFiles": ["src/App.jsx"],
+  "maxScore": 100,
+  "orderIndex": 5
+}

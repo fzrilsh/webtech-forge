@@ -1,0 +1,20 @@
+{
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/posters",
+      "status": 201,
+      "body": {
+        "status": "success",
+        "data": {
+          "poster": {
+            "id": 1,
+            "title": "Poster LKS",
+            "cover_path": "covers/poster.png",
+            "cover_url": "https://example.com/storage/covers/poster.png"
+          }
+        }
+      }
+    }
+  ]
+}

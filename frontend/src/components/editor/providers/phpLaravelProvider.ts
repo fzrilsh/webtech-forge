@@ -29,6 +29,26 @@ const ARROW_METHODS: MethodSpec[] = [
   { label: 'fails', insertText: 'fails()', detail: 'bool', doc: 'Mengecek apakah validasi Validator gagal.' },
   { label: 'errors', insertText: 'errors()', detail: 'MessageBag', doc: 'Mengambil daftar pesan error validasi per kolom.' },
   { label: 'validated', insertText: 'validated()', detail: 'array', doc: 'Mengambil data yang sudah lolos validasi.' },
+  { label: 'hasOne', insertText: 'hasOne(${1:Profile}::class)', detail: 'HasOne', doc: 'Mendefinisikan relasi 1-ke-1 ke model anak.' },
+  { label: 'hasMany', insertText: 'hasMany(${1:Score}::class)', detail: 'HasMany', doc: 'Mendefinisikan relasi 1-ke-banyak ke model anak.' },
+  { label: 'belongsTo', insertText: 'belongsTo(${1:Student}::class)', detail: 'BelongsTo', doc: 'Mendefinisikan relasi balik ke model induk.' },
+  { label: 'belongsToMany', insertText: 'belongsToMany(${1:Tag}::class, \'${2:article_tag}\')', detail: 'BelongsToMany', doc: 'Mendefinisikan relasi many-to-many melalui tabel pivot.' },
+  { label: 'sync', insertText: 'sync(${1:$ids})', detail: 'array', doc: 'Menyinkronkan daftar ID pada tabel pivot relasi belongsToMany.' },
+  { label: 'attach', insertText: 'attach(${1:$id})', detail: 'void', doc: 'Menambahkan baris baru pada tabel pivot.' },
+  { label: 'detach', insertText: 'detach(${1:$id})', detail: 'int', doc: 'Menghapus relasi pada tabel pivot.' },
+  { label: 'whereHas', insertText: 'whereHas(\'${1:relation}\', function ($q) use (${2:$val}) {\n    $q->where(\'${3:slug}\', ${2:$val});\n})', detail: 'Builder', doc: 'Menyaring data berdasarkan kondisi di tabel relasinya.' },
+  { label: 'when', insertText: 'when(${1:$condition}, function ($q, $val) {\n    $q->where(\'${2:column}\', $val);\n})', detail: 'Builder', doc: 'Menambahkan filter query secara kondisional.' },
+  { label: 'paginate', insertText: 'paginate(${1:5})', detail: 'LengthAwarePaginator', doc: 'Membagi hasil query ke beberapa halaman disertai meta pagination.' },
+  { label: 'exists', insertText: 'exists()', detail: 'bool', doc: 'Mengecek apakah minimal ada satu record yang cocok.' },
+  { label: 'increment', insertText: 'increment(\'${1:stock}\', ${2:1})', detail: 'int', doc: 'Menambah nilai kolom angka secara langsung di database.' },
+  { label: 'decrement', insertText: 'decrement(\'${1:stock}\', ${2:1})', detail: 'int', doc: 'Mengurangi nilai kolom angka secara langsung di database.' },
+  { label: 'load', insertText: 'load([\'${1:relation}\'])', detail: 'Model', doc: 'Memuat relasi pada instance model yang sudah diambil.' },
+  { label: 'fresh', insertText: 'fresh()', detail: 'Model|null', doc: 'Mengambil ulang data terbaru model dari database.' },
+  { label: 'currentAccessToken', insertText: 'currentAccessToken()', detail: 'PersonalAccessToken', doc: 'Mengambil token Sanctum yang sedang dipakai pada request ini.' },
+  { label: 'file', insertText: 'file(\'${1:cover}\')', detail: 'UploadedFile|null', doc: 'Mengambil file yang diunggah lewat multipart/form-data.' },
+  { label: 'store', insertText: 'store(\'${1:covers}\', \'${2:public}\')', detail: 'string|false', doc: 'Menyimpan file upload ke folder pada disk Storage Laravel.' },
+  { label: 'integer', insertText: 'integer(\'${1:per_page}\', ${2:5})', detail: 'int', doc: 'Mengambil input request sebagai angka bulat dengan nilai default.' },
+  { label: 'filled', insertText: 'filled(\'${1:search}\')', detail: 'bool', doc: 'Mengecek apakah field input tersedia dan tidak kosong.' },
 ];
 
 const STATIC_METHODS: MethodSpec[] = [
@@ -47,6 +67,11 @@ const STATIC_METHODS: MethodSpec[] = [
   { label: 'find', insertText: 'find(${1:$id})', detail: 'Model::find', doc: 'Mencari record berdasarkan ID.' },
   { label: 'where', insertText: 'where(\'${1:column}\', ${2:$value})', detail: 'Model::where', doc: 'Menyaring data model berdasarkan kondisi.' },
   { label: 'orderBy', insertText: 'orderBy(\'${1:id}\', \'${2:asc}\')', detail: 'Model::orderBy', doc: 'Mengurutkan hasil query model.' },
+  { label: 'query', insertText: 'query()', detail: 'Model::query', doc: 'Memulai query builder Eloquent baru pada model.' },
+  { label: 'whereHas', insertText: 'whereHas(\'${1:relation}\', fn ($q) => $q->where(\'${2:col}\', ${3:$val}))', detail: 'Model::whereHas', doc: 'Menyaring model yang memiliki relasi sesuai kondisi.' },
+  { label: 'disk', insertText: 'disk(\'${1:public}\')', detail: 'Storage::disk', doc: 'Memilih disk penyimpanan Laravel (mis. public atau local).' },
+  { label: 'url', insertText: 'url(${1:$path})', detail: 'Storage::url', doc: 'Menghasilkan URL publik untuk file yang tersimpan.' },
+  { label: 'guard', insertText: 'guard(\'${1:admin}\')', detail: 'Auth::guard', doc: 'Memilih guard autentikasi tertentu sesuai config/auth.php.' },
 ];
 
 const GLOBAL_HELPERS: MethodSpec[] = [
@@ -64,6 +89,11 @@ const GLOBAL_HELPERS: MethodSpec[] = [
   { label: 'Illuminate\\Support\\Facades\\DB', insertText: 'Illuminate\\Support\\Facades\\DB', detail: 'Namespace', doc: 'Facade Database Laravel.' },
   { label: 'Illuminate\\Support\\Facades\\Validator', insertText: 'Illuminate\\Support\\Facades\\Validator', detail: 'Namespace', doc: 'Facade Validator Laravel.' },
   { label: 'Illuminate\\Support\\Facades\\Hash', insertText: 'Illuminate\\Support\\Facades\\Hash', detail: 'Namespace', doc: 'Facade Hash Laravel.' },
+  { label: 'Illuminate\\Support\\Facades\\Storage', insertText: 'Illuminate\\Support\\Facades\\Storage', detail: 'Namespace', doc: 'Facade Storage Laravel.' },
+  { label: 'Laravel\\Sanctum\\HasApiTokens', insertText: 'Laravel\\Sanctum\\HasApiTokens', detail: 'Trait Sanctum', doc: 'Trait agar model User atau Admin bisa menerbitkan token Sanctum.' },
+  { label: 'Storage::disk()->url', insertText: 'Storage::disk(\'public\')->url(${1:$path})', detail: 'Storage Helper', doc: 'Membuat URL akses publik untuk file di disk public.' },
+  { label: 'Storage::disk()->delete', insertText: 'Storage::disk(\'public\')->delete(${1:$path})', detail: 'Storage Helper', doc: 'Menghapus file fisik dari disk public.' },
+  { label: 'middleware auth:admin', insertText: 'Route::middleware(\'auth:${1:admin}\')->group(function () {\n    ${2}\n});', detail: 'Multi-Guard Route', doc: 'Melindungi route khusus guard entitas tertentu (mis. auth:user atau auth:admin).' },
 ];
 
 const SIGNATURES: Record<string, { label: string; params: string[]; doc: string }> = {

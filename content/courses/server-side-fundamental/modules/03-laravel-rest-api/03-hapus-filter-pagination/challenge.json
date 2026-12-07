@@ -1,0 +1,16 @@
+{
+  "slug": "03-hapus-filter-pagination",
+  "title": "Filter, Sorting, Pagination, & Hapus Aman",
+  "summary": "Menyaring katalog dengan query string, memecah halaman memakai paginate(), serta mencegah penghapusan data yang masih berelasi.",
+  "difficulty": "basic",
+  "topicTags": ["CRUD & Filter", "Pagination"],
+  "workspaceType": "multi-file-ide",
+  "evaluatorType": "eval-laravel-pest",
+  "executionPlane": "server",
+  "editableFiles": [
+    "routes/api.php",
+    "app/Http/Controllers/ProductController.php"
+  ],
+  "maxScore": 100,
+  "orderIndex": 3
+}

@@ -1,0 +1,18 @@
+{
+  "slug": "05-relasi-many-to-many",
+  "title": "Relasi Many-to-Many (belongsToMany, Pivot, & sync)",
+  "summary": "Menghubungkan artikel dan tag melalui tabel pivot article_tag memakai belongsToMany(), whereHas(), dan sync().",
+  "difficulty": "intermediate",
+  "topicTags": ["Relasi Eloquent", "belongsToMany & Pivot"],
+  "workspaceType": "multi-file-ide",
+  "evaluatorType": "eval-laravel-pest",
+  "executionPlane": "server",
+  "editableFiles": [
+    "routes/api.php",
+    "app/Models/Article.php",
+    "app/Models/Tag.php",
+    "app/Http/Controllers/ArticleController.php"
+  ],
+  "maxScore": 100,
+  "orderIndex": 5
+}

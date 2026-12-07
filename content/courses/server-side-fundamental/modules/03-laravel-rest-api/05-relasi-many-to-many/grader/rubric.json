@@ -1,0 +1,41 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_belongs_to_many",
+      "title": "Mendefinisikan relasi belongsToMany pada model Article dan Tag",
+      "topicTag": "belongsToMany & Pivot",
+      "testMatch": "defines belongsToMany relationships on Article and Tag",
+      "weight": 25,
+      "passFeedback": "Relasi belongsToMany dua arah di Article dan Tag valid.",
+      "failFeedback": "Definisikan tags() pada Article dan articles() pada Tag memakai belongsToMany(..., 'article_tag')."
+    },
+    {
+      "id": "c2_sync_pivot",
+      "title": "Menyinkronkan tag artikel pada tabel pivot dengan tags()->sync()",
+      "topicTag": "belongsToMany & Pivot",
+      "testMatch": "syncs article tags through pivot table",
+      "weight": 30,
+      "passFeedback": "Sinkronisasi pivot tag artikel via sync() berjalan sesuai spesifikasi.",
+      "failFeedback": "Gunakan $article->tags()->sync($tagIds) lalu kembalikan $article->load('tags')."
+    },
+    {
+      "id": "c3_validate_sync",
+      "title": "Menangani validasi tag_ids (422) dan artikel tidak ditemukan (404)",
+      "topicTag": "belongsToMany & Pivot",
+      "testMatch": "validates tag_ids and returns 422 or 404 appropriately",
+      "weight": 20,
+      "passFeedback": "Validasi existance tag_ids dan pengecekan 404 berjalan baik.",
+      "failFeedback": "Validasi tag_ids (required|array) dan tag_ids.* (integer|exists:tags,id)."
+    },
+    {
+      "id": "c4_filter_wherehas",
+      "title": "Menyaring artikel berdasarkan slug tag dengan whereHas('tags', ...)",
+      "topicTag": "Relasi Eloquent",
+      "testMatch": "lists articles filtered by tag slug using whereHas",
+      "weight": 25,
+      "passFeedback": "Filter artikel berdasarkan relasi tag memakai whereHas() berhasil.",
+      "failFeedback": "Pada index(), saring ?tag= menggunakan whereHas('tags', fn ($q) => $q->where('slug', $slug))."
+    }
+  ]
+}

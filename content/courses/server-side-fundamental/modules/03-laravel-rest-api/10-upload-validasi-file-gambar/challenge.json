@@ -1,0 +1,16 @@
+{
+  "slug": "10-upload-validasi-file-gambar",
+  "title": "Upload & Validasi File Gambar (MIME, Rentang Ukuran, & Storage)",
+  "summary": "Menangani upload multipart/form-data di Laravel API, memvalidasi tipe gambar dan rentang ukuran KB, menyimpan ke disk public, serta menghapus file saat data dihapus.",
+  "difficulty": "intermediate",
+  "topicTags": ["Upload File & Storage", "Validasi Gambar"],
+  "workspaceType": "multi-file-ide",
+  "evaluatorType": "eval-laravel-pest",
+  "executionPlane": "server",
+  "editableFiles": [
+    "routes/api.php",
+    "app/Http/Controllers/PosterController.php"
+  ],
+  "maxScore": 100,
+  "orderIndex": 10
+}
