@@ -1,0 +1,25 @@
+{
+  "slug": "07-header-auth-401-403",
+  "title": "Autentikasi Header & Membedakan 401 vs 403",
+  "summary": "Memahami arti 401 (belum login/token tidak valid) dan 403 (sudah login tetapi tidak punya hak akses admin).",
+  "difficulty": "intermediate",
+  "topicTags": ["Autentikasi HTTP", "Status Code"],
+  "workspaceType": "http-client",
+  "evaluatorType": "eval-http-flow",
+  "executionPlane": "server",
+  "editableFiles": [],
+  "graderConfig": {
+    "httpPreset": {
+      "defaultMethod": "GET",
+      "defaultPath": "/auth/me",
+      "defaultBody": "{\n  \"email\": \"siswa@sekolah.id\",\n  \"password\": \"rahasia123\"\n}",
+      "suggestedEndpoints": [
+        "GET /auth/me",
+        "POST /auth/login",
+        "GET /admin/reports"
+      ]
+    }
+  },
+  "maxScore": 100,
+  "orderIndex": 7
+}

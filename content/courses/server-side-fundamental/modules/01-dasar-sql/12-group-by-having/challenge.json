@@ -1,0 +1,13 @@
+{
+  "slug": "12-group-by-having",
+  "title": "Merangkum Laporan (GROUP BY, SUM, COUNT, HAVING)",
+  "summary": "Mengelompokkan transaksi dan menyaring kelompok hasil agregasi menggunakan GROUP BY dan HAVING.",
+  "difficulty": "intermediate",
+  "topicTags": ["Agregasi & GROUP BY", "HAVING"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 12
+}

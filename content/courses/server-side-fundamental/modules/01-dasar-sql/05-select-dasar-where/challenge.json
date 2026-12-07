@@ -1,0 +1,13 @@
+{
+  "slug": "05-select-dasar-where",
+  "title": "Membaca & Menyaring Data (SELECT & WHERE)",
+  "summary": "Memilih kolom tertentu dan menyaring baris data memakai operator =, >, AND, dan OR.",
+  "difficulty": "basic",
+  "topicTags": ["SELECT & WHERE"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 5
+}

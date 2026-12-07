@@ -139,6 +139,7 @@ func SyncFromDirectory(ctx context.Context, db *pgxpool.Pool, contentDir string)
 				continue
 			}
 			sort.Slice(chlEntries, func(i, j int) bool { return chlEntries[i].Name() < chlEntries[j].Name() })
+			syncedSlugs := make([]string, 0, len(chlEntries))
 
 			for _, chlEntry := range chlEntries {
 				if !chlEntry.IsDir() {
@@ -263,7 +264,15 @@ func SyncFromDirectory(ctx context.Context, db *pgxpool.Pool, contentDir string)
 				if err != nil {
 					return syncedChallenges, fmt.Errorf("upsert challenge %s: %w", ch.Slug, err)
 				}
+				syncedSlugs = append(syncedSlugs, ch.Slug)
 				syncedChallenges++
+			}
+
+			if len(syncedSlugs) > 0 {
+				_, _ = db.Exec(ctx, `
+					DELETE FROM challenges
+					WHERE module_id = $1 AND NOT (slug = ANY($2))
+				`, moduleID, syncedSlugs)
 			}
 		}
 	}

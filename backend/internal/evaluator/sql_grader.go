@@ -112,6 +112,7 @@ type sqlCriterion struct {
 	FailFeedback      string            `json:"failFeedback"`
 	Table             string            `json:"table"`
 	ExpectedColumns   []expectedColumn  `json:"expectedColumns"`
+	ForbiddenColumns  []string          `json:"forbiddenColumns"`
 	ExpectedFKs       []expectedFK      `json:"expectedForeignKeys"`
 	SetupSQL          []string          `json:"setupSql"`
 	ValidStatements   []string          `json:"validStatements"`
@@ -128,10 +129,11 @@ type sqlCriterion struct {
 }
 
 type expectedColumn struct {
-	Name       string `json:"name"`
-	TypePrefix string `json:"typePrefix"`
-	Nullable   *bool  `json:"nullable"`
-	Key        string `json:"key"` // PRI, UNI, MUL
+	Name       string  `json:"name"`
+	TypePrefix string  `json:"typePrefix"`
+	Nullable   *bool   `json:"nullable"`
+	Key        string  `json:"key"` // PRI, UNI, MUL
+	DefaultVal *string `json:"defaultVal"`
 }
 
 type expectedFK struct {
@@ -421,13 +423,14 @@ func (g *SQLGrader) checkDDLSchema(ctx context.Context, dbName string, crit sqlC
 	}
 
 	type colMeta struct {
-		colType  string
-		nullable string
-		colKey   string
+		colType    string
+		nullable   string
+		colKey     string
+		defaultVal sql.NullString
 	}
 	cols := map[string]colMeta{}
 	rows, err := g.adminDB.QueryContext(ctx, `
-		SELECT LOWER(COLUMN_NAME), LOWER(COLUMN_TYPE), IS_NULLABLE, COLUMN_KEY
+		SELECT LOWER(COLUMN_NAME), LOWER(COLUMN_TYPE), IS_NULLABLE, COLUMN_KEY, COLUMN_DEFAULT
 		FROM INFORMATION_SCHEMA.COLUMNS
 		WHERE TABLE_SCHEMA = ? AND LOWER(TABLE_NAME) = LOWER(?)
 	`, dbName, crit.Table)
@@ -437,8 +440,15 @@ func (g *SQLGrader) checkDDLSchema(ctx context.Context, dbName string, crit sqlC
 	defer rows.Close()
 	for rows.Next() {
 		var name, cType, isNull, key string
-		if rows.Scan(&name, &cType, &isNull, &key) == nil {
-			cols[name] = colMeta{colType: cType, nullable: isNull, colKey: key}
+		var defVal sql.NullString
+		if rows.Scan(&name, &cType, &isNull, &key, &defVal) == nil {
+			cols[name] = colMeta{colType: cType, nullable: isNull, colKey: key, defaultVal: defVal}
+		}
+	}
+
+	for _, forb := range crit.ForbiddenColumns {
+		if _, exists := cols[strings.ToLower(forb)]; exists {
+			return false, fmt.Sprintf("Kolom `%s` seharusnya sudah dihapus dari tabel `%s`.", forb, crit.Table)
 		}
 	}
 
@@ -464,6 +474,11 @@ func (g *SQLGrader) checkDDLSchema(ctx context.Context, dbName string, crit sqlC
 		}
 		if exp.Key != "" && !strings.EqualFold(got.colKey, exp.Key) {
 			return false, fmt.Sprintf("Kolom `%s` belum memiliki key `%s` yang sesuai.", exp.Name, exp.Key)
+		}
+		if exp.DefaultVal != nil {
+			if !got.defaultVal.Valid || !strings.EqualFold(got.defaultVal.String, *exp.DefaultVal) {
+				return false, fmt.Sprintf("Kolom `%s` seharusnya memiliki nilai DEFAULT %s.", exp.Name, *exp.DefaultVal)
+			}
 		}
 	}
 

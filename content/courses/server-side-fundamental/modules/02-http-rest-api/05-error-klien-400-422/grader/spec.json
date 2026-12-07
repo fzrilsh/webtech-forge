@@ -1,0 +1,38 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_err_400",
+      "title": "Mengamati error 400 Bad Request akibat format JSON tidak valid",
+      "topicTag": "Status Code",
+      "weight": 35,
+      "method": "POST",
+      "exactPath": "/items",
+      "expectedStatus": 400,
+      "passFeedback": "Anda berhasil memicu error 400 dari sintaks JSON yang rusak.",
+      "failFeedback": "Kirim POST /items dengan JSON tidak lengkap (misal {\"name\": ) untuk melihat status 400."
+    },
+    {
+      "id": "c2_err_422",
+      "title": "Mengamati error 422 akibat field wajib kosong",
+      "topicTag": "Validasi API",
+      "weight": 35,
+      "method": "POST",
+      "exactPath": "/items",
+      "expectedStatus": 422,
+      "passFeedback": "Respons validasi 422 beserta rincian errors per kolom berhasil diamati.",
+      "failFeedback": "Kirim POST /items dengan JSON kosong {} untuk melihat status 422."
+    },
+    {
+      "id": "c3_ok_201",
+      "title": "Memperbaiki payload hingga sukses 201 Created",
+      "topicTag": "Validasi API",
+      "weight": 30,
+      "method": "POST",
+      "exactPath": "/items",
+      "expectedStatus": 201,
+      "passFeedback": "Payload valid berhasil diterima server dengan status 201.",
+      "failFeedback": "Kirim POST /items dengan JSON {\"name\": \"...\", \"stock\": 10} hingga status 201."
+    }
+  ]
+}

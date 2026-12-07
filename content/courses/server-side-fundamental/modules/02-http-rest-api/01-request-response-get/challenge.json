@@ -1,0 +1,23 @@
+{
+  "slug": "01-request-response-get",
+  "title": "Mengenal Request, Response, & JSON (GET)",
+  "summary": "Memahami bagaimana browser meminta daftar data ke server memakai HTTP GET dan membaca format JSON.",
+  "difficulty": "basic",
+  "topicTags": ["HTTP Dasar", "GET & Response JSON"],
+  "workspaceType": "http-client",
+  "evaluatorType": "eval-http-flow",
+  "executionPlane": "server",
+  "editableFiles": [],
+  "graderConfig": {
+    "httpPreset": {
+      "defaultMethod": "GET",
+      "defaultPath": "/books",
+      "defaultBody": "{}",
+      "suggestedEndpoints": [
+        "GET /books"
+      ]
+    }
+  },
+  "maxScore": 100,
+  "orderIndex": 1
+}

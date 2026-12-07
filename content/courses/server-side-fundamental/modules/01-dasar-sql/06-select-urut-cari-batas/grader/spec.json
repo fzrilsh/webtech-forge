@@ -1,0 +1,31 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_like_between",
+      "title": "Menyaring pola LIKE '%Buku%' dan rentang BETWEEN 30000 AND 100000",
+      "topicTag": "SELECT & WHERE",
+      "type": "dql_result",
+      "weight": 50,
+      "referenceQuery": "SELECT name, price, stock FROM products WHERE name LIKE '%Buku%' AND price BETWEEN 30000 AND 100000 ORDER BY price ASC, id ASC LIMIT 3",
+      "strictOrder": false,
+      "strictColumnNames": true,
+      "checkHidden": false,
+      "passFeedback": "Filter LIKE dan BETWEEN berhasil memilih kandidat produk yang tepat.",
+      "failFeedback": "Periksa operator LIKE '%Buku%' dan BETWEEN 30000 AND 100000."
+    },
+    {
+      "id": "c2_order_limit_hidden",
+      "title": "Mengurutkan harga termurah, membatasi LIMIT 3, dan lolos dataset tambahan",
+      "topicTag": "ORDER BY & LIMIT",
+      "type": "dql_result",
+      "weight": 50,
+      "referenceQuery": "SELECT name, price, stock FROM products WHERE name LIKE '%Buku%' AND price BETWEEN 30000 AND 100000 ORDER BY price ASC, id ASC LIMIT 3",
+      "strictOrder": true,
+      "strictColumnNames": true,
+      "checkHidden": true,
+      "passFeedback": "Urutan termurah dan batas 3 baris berjalan tepat di semua dataset.",
+      "failFeedback": "Pastikan ORDER BY price ASC, id ASC dan LIMIT 3 terpasang."
+    }
+  ]
+}

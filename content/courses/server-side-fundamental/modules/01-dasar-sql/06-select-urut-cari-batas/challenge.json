@@ -1,0 +1,13 @@
+{
+  "slug": "06-select-urut-cari-batas",
+  "title": "Pencarian Pola, Rentang, Urutan, & Batas (LIKE, BETWEEN, LIMIT)",
+  "summary": "Menyaring teks dengan LIKE, rentang angka dengan BETWEEN, daftar IN, mengurutkan dengan ORDER BY, dan membatasi baris dengan LIMIT.",
+  "difficulty": "basic",
+  "topicTags": ["SELECT & WHERE", "ORDER BY & LIMIT"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 6
+}

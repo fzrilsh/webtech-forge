@@ -1,0 +1,13 @@
+{
+  "slug": "04-alter-table-struktur",
+  "title": "Mengubah Struktur Tabel (ALTER TABLE)",
+  "summary": "Menambah kolom baru, mengubah tipe & NOT NULL, menambah UNIQUE, dan menghapus kolom lama menggunakan ALTER TABLE.",
+  "difficulty": "basic",
+  "topicTags": ["ALTER TABLE", "CREATE TABLE"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 4
+}

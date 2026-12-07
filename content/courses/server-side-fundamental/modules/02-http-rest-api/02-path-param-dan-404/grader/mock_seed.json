@@ -1,0 +1,8 @@
+{
+  "resourceName": "books",
+  "requireAuth": false,
+  "items": [
+    { "id": 1, "title": "Dasar Web Modern", "author": "Budi Santoso" },
+    { "id": 2, "title": "Mengenal Basis Data", "author": "Siti Aminah" }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "slug": "07-insert-update-delete",
+  "title": "Mengelola Data (INSERT, UPDATE, & DELETE Aman)",
+  "summary": "Melatih INSERT, UPDATE, dan DELETE yang akurat menggunakan WHERE agar data lain tidak ikut berubah.",
+  "difficulty": "basic",
+  "topicTags": ["INSERT & UPDATE", "Keamanan WHERE"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 7
+}

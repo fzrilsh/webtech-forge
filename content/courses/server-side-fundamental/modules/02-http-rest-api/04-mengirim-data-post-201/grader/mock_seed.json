@@ -1,0 +1,10 @@
+{
+  "resourceName": "books",
+  "requireAuth": false,
+  "requiredFields": ["title", "author"],
+  "nextId": 3,
+  "items": [
+    { "id": 1, "title": "Dasar Web", "author": "Andi" },
+    { "id": 2, "title": "Belajar SQL", "author": "Siti" }
+  ]
+}

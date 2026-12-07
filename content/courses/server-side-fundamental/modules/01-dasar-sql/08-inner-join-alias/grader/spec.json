@@ -1,0 +1,31 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_alias_join",
+      "title": "Alias kolom book_id, book_title, category_name, stock dan INNER JOIN benar",
+      "topicTag": "Alias Tabel & Kolom",
+      "type": "dql_result",
+      "weight": 50,
+      "referenceQuery": "SELECT b.id AS book_id, b.title AS book_title, c.name AS category_name, b.stock AS stock FROM books b INNER JOIN categories c ON c.id = b.category_id WHERE b.stock > 0 ORDER BY b.id ASC",
+      "strictOrder": false,
+      "strictColumnNames": true,
+      "checkHidden": false,
+      "passFeedback": "Alias kolom dan penggabungan INNER JOIN sudah tepat.",
+      "failFeedback": "Pastikan alias kolom tepat: book_id, book_title, category_name, stock dan kondisi ON c.id = b.category_id."
+    },
+    {
+      "id": "c2_filter_order_hidden",
+      "title": "Menyaring b.stock > 0, mengurutkan b.id ASC, dan lolos dataset tambahan",
+      "topicTag": "INNER JOIN",
+      "type": "dql_result",
+      "weight": 50,
+      "referenceQuery": "SELECT b.id AS book_id, b.title AS book_title, c.name AS category_name, b.stock AS stock FROM books b INNER JOIN categories c ON c.id = b.category_id WHERE b.stock > 0 ORDER BY b.id ASC",
+      "strictOrder": true,
+      "strictColumnNames": true,
+      "checkHidden": true,
+      "passFeedback": "Query JOIN berjalan akurat pada semua dataset.",
+      "failFeedback": "Periksa WHERE b.stock > 0 dan ORDER BY b.id ASC."
+    }
+  ]
+}

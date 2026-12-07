@@ -1,0 +1,14 @@
+{
+  "slug": "14-gabungan-join-groupby-laporan",
+  "title": "Kasus Gabungan: JOIN 3 Tabel, Alias, GROUP BY, & HAVING",
+  "summary": "Menggabungkan 3 tabel transaksi, mengelompokkan per pelanggan, menyaring dengan HAVING, dan eksplorasi phpMyAdmin.",
+  "difficulty": "advanced",
+  "topicTags": ["Multi-JOIN & Alias", "Agregasi & GROUP BY", "HAVING"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "requiresSandbox": "mysql_phpmyadmin",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 14
+}

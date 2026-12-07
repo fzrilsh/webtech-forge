@@ -1,0 +1,8 @@
+{
+  "resourceName": "books",
+  "requireAuth": false,
+  "items": [
+    { "id": 1, "title": "Mengenal Internet", "author": "Andi", "category": "Jaringan" },
+    { "id": 2, "title": "Dasar HTML & CSS", "author": "Budi", "category": "Frontend" }
+  ]
+}

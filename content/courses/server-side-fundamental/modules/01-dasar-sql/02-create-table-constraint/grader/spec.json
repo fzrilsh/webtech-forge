@@ -1,0 +1,40 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_products_schema",
+      "title": "Struktur kolom, UNIQUE pada sku, dan DEFAULT 0 pada stock",
+      "topicTag": "CREATE TABLE",
+      "type": "ddl_schema",
+      "weight": 50,
+      "table": "products",
+      "expectedColumns": [
+        { "name": "id", "typePrefix": "int", "nullable": false, "key": "PRI" },
+        { "name": "sku", "typePrefix": "varchar", "nullable": false, "key": "UNI" },
+        { "name": "name", "typePrefix": "varchar", "nullable": false },
+        { "name": "price", "typePrefix": "int", "nullable": false },
+        { "name": "stock", "typePrefix": "int", "nullable": false, "defaultVal": "0" }
+      ],
+      "passFeedback": "Kolom, UNIQUE sku, dan DEFAULT 0 pada stock sudah sesuai.",
+      "failFeedback": "Periksa tipe kolom, UNIQUE pada sku, NOT NULL, dan DEFAULT 0 pada stock."
+    },
+    {
+      "id": "c2_constraints_behavior",
+      "title": "CHECK menolak price <= 0 & stock < 0, serta UNIQUE menolak sku kembar",
+      "topicTag": "UNIQUE & CHECK",
+      "type": "ddl_behavior",
+      "weight": 50,
+      "validStatements": [
+        "INSERT INTO products (sku, name, price) VALUES ('PRD-01', 'Buku Tulis', 5000)",
+        "INSERT INTO products (sku, name, price, stock) VALUES ('PRD-02', 'Pulpen', 3000, 10)"
+      ],
+      "invalidStatements": [
+        "INSERT INTO products (sku, name, price, stock) VALUES ('PRD-01', 'SKU Duplikat', 5000, 1)",
+        "INSERT INTO products (sku, name, price, stock) VALUES ('PRD-03', 'Gratis', 0, 5)",
+        "INSERT INTO products (sku, name, price, stock) VALUES ('PRD-04', 'Stok Minus', 5000, -1)"
+      ],
+      "passFeedback": "Semua aturan UNIQUE dan CHECK berfungsi aktif menolak data ilegal.",
+      "failFeedback": "Masih ada data ilegal yang lolos. Pastikan UNIQUE (sku), CHECK (price > 0), dan CHECK (stock >= 0) terpasang."
+    }
+  ]
+}

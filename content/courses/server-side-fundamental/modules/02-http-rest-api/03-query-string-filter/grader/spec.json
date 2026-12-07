@@ -1,0 +1,31 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_filter_category",
+      "title": "Menyaring buku berdasarkan query ?category=Pemrograman",
+      "topicTag": "Query String & Filter",
+      "weight": 50,
+      "method": "GET",
+      "exactPath": "/books",
+      "requiredQueryKey": "category",
+      "requiredQueryValue": "Pemrograman",
+      "expectedStatus": 200,
+      "passFeedback": "Filter query string category=Pemrograman berhasil dilakukan.",
+      "failFeedback": "Kirim GET ke /books?category=Pemrograman."
+    },
+    {
+      "id": "c2_filter_author",
+      "title": "Menyaring buku berdasarkan query ?author=Budi",
+      "topicTag": "Query String & Filter",
+      "weight": 50,
+      "method": "GET",
+      "exactPath": "/books",
+      "requiredQueryKey": "author",
+      "requiredQueryValue": "Budi",
+      "expectedStatus": 200,
+      "passFeedback": "Filter query string author=Budi berhasil dilakukan.",
+      "failFeedback": "Kirim GET ke /books?author=Budi."
+    }
+  ]
+}

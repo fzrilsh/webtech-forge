@@ -1,0 +1,13 @@
+{
+  "slug": "10-right-join-kategori",
+  "title": "Menampilkan Seluruh Tabel Kanan (RIGHT JOIN)",
+  "summary": "Menggunakan RIGHT JOIN untuk memastikan semua kategori di tabel kanan tetap tampil meski belum memiliki produk.",
+  "difficulty": "intermediate",
+  "topicTags": ["RIGHT JOIN", "Alias Tabel & Kolom"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 10
+}

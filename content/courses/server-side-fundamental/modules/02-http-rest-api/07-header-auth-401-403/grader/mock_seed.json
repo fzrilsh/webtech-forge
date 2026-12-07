@@ -1,0 +1,12 @@
+{
+  "resourceName": "notes",
+  "requireAuth": true,
+  "protectedPaths": ["/notes", "/auth/me"],
+  "adminOnlyPaths": ["/admin/reports"],
+  "users": [
+    { "name": "Siswa Latihan", "email": "siswa@sekolah.id", "password": "rahasia123", "role": "student" }
+  ],
+  "items": [
+    { "id": 1, "title": "Catatan Pribadi" }
+  ]
+}

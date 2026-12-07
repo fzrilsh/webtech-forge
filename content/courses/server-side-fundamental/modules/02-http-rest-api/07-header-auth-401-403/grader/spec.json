@@ -1,0 +1,51 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_unauth_401",
+      "title": "Mengamati status 401 saat mengakses /auth/me tanpa token",
+      "topicTag": "Status Code",
+      "weight": 25,
+      "method": "GET",
+      "exactPath": "/auth/me",
+      "expectedStatus": 401,
+      "passFeedback": "Server menolak permintaan tanpa token dengan status 401.",
+      "failFeedback": "Kirim GET /auth/me tanpa header Authorization untuk memicu 401."
+    },
+    {
+      "id": "c2_login_200",
+      "title": "Login melalui POST /auth/login (status 200)",
+      "topicTag": "Autentikasi HTTP",
+      "weight": 25,
+      "method": "POST",
+      "exactPath": "/auth/login",
+      "expectedStatus": 200,
+      "passFeedback": "Login berhasil dan token Bearer diterbitkan.",
+      "failFeedback": "Kirim POST /auth/login dengan akun siswa@sekolah.id."
+    },
+    {
+      "id": "c3_me_200",
+      "title": "Mengakses /auth/me dengan Bearer token valid (status 200)",
+      "topicTag": "Autentikasi HTTP",
+      "weight": 25,
+      "method": "GET",
+      "exactPath": "/auth/me",
+      "expectedStatus": 200,
+      "requireAuth": true,
+      "passFeedback": "Profil user berhasil dibaca memakai Authorization: Bearer token.",
+      "failFeedback": "Kirim GET /auth/me dengan header Authorization: Bearer <token>."
+    },
+    {
+      "id": "c4_forbidden_403",
+      "title": "Mengamati status 403 Forbidden saat siswa membuka /admin/reports",
+      "topicTag": "Status Code",
+      "weight": 25,
+      "method": "GET",
+      "exactPath": "/admin/reports",
+      "expectedStatus": 403,
+      "requireAuth": true,
+      "passFeedback": "Tepat! Sudah login tetap ditolak dengan 403 karena role bukan admin.",
+      "failFeedback": "Dengan token siswa aktif, kirim GET /admin/reports untuk mengamati 403 Forbidden."
+    }
+  ]
+}

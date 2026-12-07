@@ -1,0 +1,56 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_alter_schema",
+      "title": "Menambahkan kolom discount_percent bertipe INT NOT NULL DEFAULT 0",
+      "topicTag": "ALTER TABLE",
+      "type": "ddl_schema",
+      "weight": 30,
+      "table": "products",
+      "expectedColumns": [
+        { "name": "discount_percent", "typePrefix": "int", "nullable": false, "defaultVal": "0" }
+      ],
+      "passFeedback": "Kolom discount_percent berhasil ditambahkan dengan tipe dan default yang benar.",
+      "failFeedback": "Pastikan menjalankan ALTER TABLE products ADD COLUMN discount_percent INT NOT NULL DEFAULT 0."
+    },
+    {
+      "id": "c3_update_target",
+      "title": "Memperbarui discount_percent = 15 hanya untuk kategori 'Alat Tulis'",
+      "topicTag": "Keamanan WHERE",
+      "type": "dml_state",
+      "weight": 20,
+      "targetCheckQuery": "SELECT id, discount_percent FROM products WHERE category = 'Alat Tulis' ORDER BY id ASC",
+      "expectedTargetRows": [[2, 15], [4, 15]],
+      "passFeedback": "Seluruh produk kategori 'Alat Tulis' mendapat diskon 15%.",
+      "failFeedback": "Diskon kategori 'Alat Tulis' belum bernilai 15."
+    },
+    {
+      "id": "c4_protect_other",
+      "title": "Menjaga produk kategori selain 'Alat Tulis' tetap 0%",
+      "topicTag": "Keamanan WHERE",
+      "type": "dml_state",
+      "weight": 20,
+      "targetCheckQuery": "SELECT id, discount_percent FROM products WHERE category <> 'Alat Tulis' ORDER BY id ASC",
+      "expectedTargetRows": [[1, 0], [3, 0]],
+      "passFeedback": "Kategori lain tetap memiliki diskon 0% karena WHERE digunakan dengan benar.",
+      "failFeedback": "Produk kategori selain 'Alat Tulis' ikut berubah! Pastikan memakai WHERE category = 'Alat Tulis'."
+    },
+    {
+      "id": "c2_check_discount",
+      "title": "Aturan CHECK menolak discount_percent < 0 atau > 50",
+      "topicTag": "UNIQUE & CHECK",
+      "type": "ddl_behavior",
+      "weight": 30,
+      "validStatements": [
+        "INSERT INTO products (id, name, category, price, discount_percent) VALUES (10, 'Tas Laptop', 'Aksesoris', 120000, 25)"
+      ],
+      "invalidStatements": [
+        "INSERT INTO products (id, name, category, price, discount_percent) VALUES (11, 'Diskon Ilegal', 'Buku', 50000, 80)",
+        "INSERT INTO products (id, name, category, price, discount_percent) VALUES (12, 'Diskon Minus', 'Buku', 50000, -5)"
+      ],
+      "passFeedback": "CHECK constraint batas diskon 0..50 berfungsi aktif.",
+      "failFeedback": "Pastikan CHECK (discount_percent >= 0 AND discount_percent <= 50) terpasang."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_put_200",
+      "title": "Memperbarui data dengan PUT /items/1 (status 200)",
+      "topicTag": "PUT & DELETE",
+      "weight": 35,
+      "method": "PUT",
+      "pathPrefix": "/items/",
+      "expectedStatus": 200,
+      "passFeedback": "Data berhasil diperbarui melalui PUT.",
+      "failFeedback": "Kirim PUT /items/1 dengan body JSON perubahan data hingga status 200."
+    },
+    {
+      "id": "c2_delete_200",
+      "title": "Menghapus item dengan DELETE /items/2 (status 200)",
+      "topicTag": "PUT & DELETE",
+      "weight": 35,
+      "method": "DELETE",
+      "pathPrefix": "/items/",
+      "expectedStatus": 200,
+      "passFeedback": "Item berhasil dihapus menggunakan DELETE.",
+      "failFeedback": "Kirim DELETE /items/2 hingga status 200."
+    },
+    {
+      "id": "c3_verify_deleted_404",
+      "title": "Memastikan item terhapus mengembalikan 404 saat diakses via GET",
+      "topicTag": "Status Code",
+      "weight": 30,
+      "method": "GET",
+      "pathPrefix": "/items/",
+      "expectedStatus": 404,
+      "passFeedback": "Terbukti item yang sudah dihapus mengembalikan 404 Not Found.",
+      "failFeedback": "Setelah DELETE /items/2, kirim GET /items/2 untuk memastikan statusnya 404."
+    }
+  ]
+}

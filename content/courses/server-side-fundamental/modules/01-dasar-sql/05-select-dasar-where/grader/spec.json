@@ -1,0 +1,31 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_columns_filter",
+      "title": "Memilih kolom title, category, price dan menyaring stok + kategori",
+      "topicTag": "SELECT & WHERE",
+      "type": "dql_result",
+      "weight": 50,
+      "referenceQuery": "SELECT title, category, price FROM books WHERE stock > 0 AND (category = 'Pemrograman' OR category = 'Basis Data') ORDER BY id ASC",
+      "strictOrder": false,
+      "strictColumnNames": true,
+      "checkHidden": false,
+      "passFeedback": "Pemilihan kolom dan penyaringan WHERE sudah sesuai.",
+      "failFeedback": "Periksa tanda kurung pada (category = 'Pemrograman' OR category = 'Basis Data') AND stock > 0."
+    },
+    {
+      "id": "c2_order_hidden",
+      "title": "Urutan id menaik dan tetap akurat pada dataset tersembunyi",
+      "topicTag": "SELECT & WHERE",
+      "type": "dql_result",
+      "weight": 50,
+      "referenceQuery": "SELECT title, category, price FROM books WHERE stock > 0 AND (category = 'Pemrograman' OR category = 'Basis Data') ORDER BY id ASC",
+      "strictOrder": true,
+      "strictColumnNames": true,
+      "checkHidden": true,
+      "passFeedback": "Query berjalan konsisten dan terurut benar pada seluruh dataset.",
+      "failFeedback": "Pastikan ORDER BY id ASC terpasang dan hindari menuliskan nilai hasil secara manual."
+    }
+  ]
+}

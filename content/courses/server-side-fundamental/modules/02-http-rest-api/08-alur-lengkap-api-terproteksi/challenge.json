@@ -1,0 +1,26 @@
+{
+  "slug": "08-alur-lengkap-api-terproteksi",
+  "title": "Kasus Gabungan: Alur Login, Baca, Tambah, & Hapus Terproteksi",
+  "summary": "Menjalankan satu siklus penuh aplikasi: login ambil token, membaca daftar, menambah data baru, lalu menghapus data lama.",
+  "difficulty": "intermediate",
+  "topicTags": ["Autentikasi HTTP", "GET & POST", "PUT & DELETE"],
+  "workspaceType": "http-client",
+  "evaluatorType": "eval-http-flow",
+  "executionPlane": "server",
+  "editableFiles": [],
+  "graderConfig": {
+    "httpPreset": {
+      "defaultMethod": "POST",
+      "defaultPath": "/auth/login",
+      "defaultBody": "{\n  \"email\": \"siswa@sekolah.id\",\n  \"password\": \"rahasia123\"\n}",
+      "suggestedEndpoints": [
+        "POST /auth/login",
+        "GET /notes",
+        "POST /notes",
+        "DELETE /notes/1"
+      ]
+    }
+  },
+  "maxScore": 100,
+  "orderIndex": 8
+}

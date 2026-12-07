@@ -1,0 +1,13 @@
+{
+  "slug": "08-inner-join-alias",
+  "title": "Menggabungkan 2 Tabel (INNER JOIN & Alias)",
+  "summary": "Menggabungkan tabel books dan categories memakai INNER JOIN serta memberi nama kolom alias AS.",
+  "difficulty": "basic",
+  "topicTags": ["INNER JOIN", "Alias Tabel & Kolom"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 8
+}

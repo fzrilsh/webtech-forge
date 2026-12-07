@@ -1,0 +1,25 @@
+{
+  "slug": "06-ubah-hapus-put-delete",
+  "title": "Mengubah & Menghapus Data (PUT & DELETE)",
+  "summary": "Memperbarui item memakai PUT, menghapus item memakai DELETE, dan memastikannya hilang dengan 404.",
+  "difficulty": "basic",
+  "topicTags": ["PUT & DELETE", "Status Code"],
+  "workspaceType": "http-client",
+  "evaluatorType": "eval-http-flow",
+  "executionPlane": "server",
+  "editableFiles": [],
+  "graderConfig": {
+    "httpPreset": {
+      "defaultMethod": "PUT",
+      "defaultPath": "/items/1",
+      "defaultBody": "{\n  \"name\": \"Spidol Hitam\",\n  \"stock\": 25\n}",
+      "suggestedEndpoints": [
+        "PUT /items/1",
+        "DELETE /items/2",
+        "GET /items/2"
+      ]
+    }
+  },
+  "maxScore": 100,
+  "orderIndex": 6
+}

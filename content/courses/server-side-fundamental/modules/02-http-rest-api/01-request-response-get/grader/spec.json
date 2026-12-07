@@ -1,0 +1,16 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_get_books",
+      "title": "Mengirim GET /books dan menerima respons JSON 200 OK",
+      "topicTag": "GET & Response JSON",
+      "weight": 100,
+      "method": "GET",
+      "exactPath": "/books",
+      "expectedStatus": 200,
+      "passFeedback": "Berhasil! Anda sudah mengirim permintaan GET pertama dan membaca respons JSON 200 OK.",
+      "failFeedback": "Kirim permintaan GET ke path /books hingga muncul Status 200."
+    }
+  ]
+}

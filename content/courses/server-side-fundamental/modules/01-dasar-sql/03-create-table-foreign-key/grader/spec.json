@@ -1,0 +1,54 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_loans_columns",
+      "title": "Struktur kolom dan DEFAULT 'borrowed' pada tabel loans",
+      "topicTag": "CREATE TABLE",
+      "type": "ddl_schema",
+      "weight": 30,
+      "table": "loans",
+      "expectedColumns": [
+        { "name": "id", "typePrefix": "int", "nullable": false, "key": "PRI" },
+        { "name": "member_id", "typePrefix": "int", "nullable": false },
+        { "name": "book_id", "typePrefix": "int", "nullable": false },
+        { "name": "borrowed_at", "typePrefix": "date", "nullable": false },
+        { "name": "status", "typePrefix": "varchar", "nullable": false, "defaultVal": "borrowed" }
+      ],
+      "passFeedback": "Struktur kolom dan nilai default tabel loans sudah benar.",
+      "failFeedback": "Periksa tipe data, NOT NULL, dan DEFAULT 'borrowed' pada tabel loans."
+    },
+    {
+      "id": "c2_foreign_keys",
+      "title": "Dua FOREIGN KEY (ON DELETE CASCADE ke members, ON DELETE RESTRICT ke books)",
+      "topicTag": "FOREIGN KEY",
+      "type": "ddl_schema",
+      "weight": 40,
+      "table": "loans",
+      "expectedForeignKeys": [
+        { "column": "member_id", "refTable": "members", "refColumn": "id", "deleteRule": "CASCADE" },
+        { "column": "book_id", "refTable": "books", "refColumn": "id", "deleteRule": "RESTRICT" }
+      ],
+      "passFeedback": "Kedua relasi FOREIGN KEY dan aturan ON DELETE terverifikasi aktif.",
+      "failFeedback": "Pastikan member_id memakai ON DELETE CASCADE ke members(id) dan book_id memakai ON DELETE RESTRICT ke books(id)."
+    },
+    {
+      "id": "c3_fk_behavior",
+      "title": "Menolak ID anggota/buku palsu serta mengaktifkan perilaku DELETE CASCADE & RESTRICT",
+      "topicTag": "FOREIGN KEY",
+      "type": "ddl_behavior",
+      "weight": 30,
+      "validStatements": [
+        "INSERT INTO loans (member_id, book_id, borrowed_at) VALUES (1, 10, '2026-08-01')",
+        "DELETE FROM members WHERE id = 1",
+        "INSERT INTO loans (member_id, book_id, borrowed_at) VALUES (2, 11, '2026-08-01')"
+      ],
+      "invalidStatements": [
+        "INSERT INTO loans (member_id, book_id, borrowed_at) VALUES (999, 10, '2026-08-01')",
+        "DELETE FROM books WHERE id = 11"
+      ],
+      "passFeedback": "Relasi FOREIGN KEY berhasil menolak ID tidak valid dan menjaga integritas penghapusan data.",
+      "failFeedback": "Perilaku FOREIGN KEY belum tepat. Pastikan data tidak valid ditolak dan buku yang sedang dipinjam tidak bisa dihapus."
+    }
+  ]
+}

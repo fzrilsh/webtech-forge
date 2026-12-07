@@ -1,0 +1,13 @@
+{
+  "slug": "11-multi-join-kompleks",
+  "title": "JOIN Multi-Tabel & Relasi Ganda dengan Alias",
+  "summary": "Menggabungkan 3 tabel dan menyambungkan tabel users dua kali memakai alias creator dan assignee.",
+  "difficulty": "intermediate",
+  "topicTags": ["Multi-JOIN & Alias", "Alias Tabel & Kolom"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 11
+}

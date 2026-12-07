@@ -1,0 +1,13 @@
+{
+  "slug": "13-gabungan-alter-dml",
+  "title": "Kasus Gabungan: ALTER TABLE, CHECK, & UPDATE Bersyarat",
+  "summary": "Menggabungkan perubahan struktur tabel (ALTER TABLE + DEFAULT + CHECK) dengan pembaruan data bersyarat.",
+  "difficulty": "advanced",
+  "topicTags": ["ALTER TABLE", "Keamanan WHERE", "UNIQUE & CHECK"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 13
+}

@@ -1,0 +1,10 @@
+{
+  "resourceName": "books",
+  "requireAuth": false,
+  "items": [
+    { "id": 1, "title": "Dasar PHP", "author": "Budi", "category": "Pemrograman" },
+    { "id": 2, "title": "Jaringan LAN", "author": "Siti", "category": "Jaringan" },
+    { "id": 3, "title": "Belajar SQL", "author": "Budi", "category": "Basis Data" },
+    { "id": 4, "title": "Laravel API", "author": "Rina", "category": "Pemrograman" }
+  ]
+}

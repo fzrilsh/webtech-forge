@@ -1,0 +1,27 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_get_detail_200",
+      "title": "Mengambil detail satu buku melalui GET /books/1 (status 200)",
+      "topicTag": "HTTP Dasar",
+      "weight": 50,
+      "method": "GET",
+      "pathPrefix": "/books/",
+      "expectedStatus": 200,
+      "passFeedback": "Detail buku tunggal berhasil diambil dengan status 200.",
+      "failFeedback": "Kirim GET ke /books/1 (atau /books/2) untuk melihat detail satu item."
+    },
+    {
+      "id": "c2_get_missing_404",
+      "title": "Menguji ID yang tidak ada dan mengamati status 404",
+      "topicTag": "Status Code",
+      "weight": 50,
+      "method": "GET",
+      "pathPrefix": "/books/",
+      "expectedStatus": 404,
+      "passFeedback": "Anda sudah memverifikasi respons 404 saat ID tidak ditemukan.",
+      "failFeedback": "Kirim GET ke /books/999 agar mendapat respons 404."
+    }
+  ]
+}

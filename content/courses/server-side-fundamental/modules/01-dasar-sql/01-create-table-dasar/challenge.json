@@ -1,0 +1,13 @@
+{
+  "slug": "01-create-table-dasar",
+  "title": "Membuat Tabel Pertama (CREATE TABLE)",
+  "summary": "Membuat struktur tabel dasar lengkap dengan tipe data, PRIMARY KEY, AUTO_INCREMENT, dan NOT NULL.",
+  "difficulty": "basic",
+  "topicTags": ["CREATE TABLE", "Tipe Data SQL"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 1
+}

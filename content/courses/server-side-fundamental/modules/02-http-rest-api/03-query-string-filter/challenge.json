@@ -1,0 +1,24 @@
+{
+  "slug": "03-query-string-filter",
+  "title": "Menyaring Data dengan Query String (?key=value)",
+  "summary": "Menggunakan parameter Query String di akhir URL untuk menyaring hasil daftar data dari API.",
+  "difficulty": "basic",
+  "topicTags": ["Query String & Filter", "HTTP Dasar"],
+  "workspaceType": "http-client",
+  "evaluatorType": "eval-http-flow",
+  "executionPlane": "server",
+  "editableFiles": [],
+  "graderConfig": {
+    "httpPreset": {
+      "defaultMethod": "GET",
+      "defaultPath": "/books?category=Pemrograman",
+      "defaultBody": "{}",
+      "suggestedEndpoints": [
+        "GET /books?category=Pemrograman",
+        "GET /books?author=Budi"
+      ]
+    }
+  },
+  "maxScore": 100,
+  "orderIndex": 3
+}

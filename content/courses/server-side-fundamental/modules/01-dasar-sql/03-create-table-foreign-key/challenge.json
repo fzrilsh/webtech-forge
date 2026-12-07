@@ -1,0 +1,13 @@
+{
+  "slug": "03-create-table-foreign-key",
+  "title": "Menghubungkan Tabel (FOREIGN KEY & REFERENCES)",
+  "summary": "Membuat tabel berelasi dengan FOREIGN KEY, REFERENCES, ON DELETE CASCADE, dan ON DELETE RESTRICT.",
+  "difficulty": "basic",
+  "topicTags": ["FOREIGN KEY", "CREATE TABLE"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 3
+}

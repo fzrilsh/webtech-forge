@@ -1,0 +1,31 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_left_join_null",
+      "title": "Menemukan anggota tanpa pinjaman memakai LEFT JOIN dan IS NULL",
+      "topicTag": "LEFT JOIN",
+      "type": "dql_result",
+      "weight": 50,
+      "referenceQuery": "SELECT m.id AS member_id, m.name AS member_name FROM members m LEFT JOIN loans l ON l.member_id = m.id WHERE l.id IS NULL ORDER BY m.id ASC",
+      "strictOrder": false,
+      "strictColumnNames": true,
+      "checkHidden": false,
+      "passFeedback": "LEFT JOIN dengan filter IS NULL berhasil menemukan anggota yang belum pernah meminjam.",
+      "failFeedback": "Pastikan memakai LEFT JOIN loans l ON l.member_id = m.id dan WHERE l.id IS NULL dengan alias member_id & member_name."
+    },
+    {
+      "id": "c2_order_hidden",
+      "title": "Urutan member_id ASC dan lolos pada dataset tersembunyi",
+      "topicTag": "LEFT JOIN",
+      "type": "dql_result",
+      "weight": 50,
+      "referenceQuery": "SELECT m.id AS member_id, m.name AS member_name FROM members m LEFT JOIN loans l ON l.member_id = m.id WHERE l.id IS NULL ORDER BY m.id ASC",
+      "strictOrder": true,
+      "strictColumnNames": true,
+      "checkHidden": true,
+      "passFeedback": "Query LEFT JOIN berjalan akurat di semua dataset.",
+      "failFeedback": "Periksa ORDER BY m.id ASC dan pastikan query dinamis (tidak hardcode nama anggota)."
+    }
+  ]
+}

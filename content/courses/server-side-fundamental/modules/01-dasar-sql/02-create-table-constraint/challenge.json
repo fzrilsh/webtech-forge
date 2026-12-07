@@ -1,0 +1,13 @@
+{
+  "slug": "02-create-table-constraint",
+  "title": "Aturan Data: UNIQUE, DEFAULT, dan CHECK",
+  "summary": "Melindungi data dari nilai kembar atau tidak masuk akal memakai UNIQUE, DEFAULT, dan CHECK constraint.",
+  "difficulty": "basic",
+  "topicTags": ["CREATE TABLE", "UNIQUE & CHECK"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 2
+}

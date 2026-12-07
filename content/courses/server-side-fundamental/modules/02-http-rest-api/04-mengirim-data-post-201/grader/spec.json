@@ -1,0 +1,27 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_post_201",
+      "title": "Menambahkan buku baru lewat POST /books hingga mendapat status 201",
+      "topicTag": "GET & POST",
+      "weight": 60,
+      "method": "POST",
+      "exactPath": "/books",
+      "expectedStatus": 201,
+      "passFeedback": "Data baru berhasil dikirim dan server membalas 201 Created.",
+      "failFeedback": "Kirim POST /books dengan body JSON berisi title dan author hingga status 201."
+    },
+    {
+      "id": "c2_verify_get",
+      "title": "Memeriksa daftar terbaru memakai GET /books (status 200)",
+      "topicTag": "GET & POST",
+      "weight": 40,
+      "method": "GET",
+      "exactPath": "/books",
+      "expectedStatus": 200,
+      "passFeedback": "Anda sudah memverifikasi daftar buku terbaru lewat GET /books.",
+      "failFeedback": "Setelah POST berhasil, kirim GET /books untuk melihat buku baru masuk ke daftar."
+    }
+  ]
+}

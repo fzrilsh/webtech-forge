@@ -36,6 +36,7 @@ type mockState struct {
 	ResourceName   string                   `json:"resourceName"`
 	RequireAuth    bool                     `json:"requireAuth"`
 	ProtectedPaths []string                 `json:"protectedPaths"`
+	AdminOnlyPaths []string                 `json:"adminOnlyPaths"`
 	RequiredFields []string                 `json:"requiredFields"`
 	Users          []map[string]string      `json:"users"`
 	Tokens         map[string]string        `json:"tokens"` // token -> email
@@ -58,16 +59,19 @@ type httpSpec struct {
 }
 
 type httpCriterion struct {
-	ID             string `json:"id"`
-	Title          string `json:"title"`
-	TopicTag       string `json:"topicTag"`
-	Weight         int    `json:"weight"`
-	Method         string `json:"method"`
-	PathPrefix     string `json:"pathPrefix"`
-	ExpectedStatus int    `json:"expectedStatus"`
-	RequireAuth    bool   `json:"requireAuth"`
-	PassFeedback   string `json:"passFeedback"`
-	FailFeedback   string `json:"failFeedback"`
+	ID                 string `json:"id"`
+	Title              string `json:"title"`
+	TopicTag           string `json:"topicTag"`
+	Weight             int    `json:"weight"`
+	Method             string `json:"method"`
+	PathPrefix         string `json:"pathPrefix"`
+	ExactPath          string `json:"exactPath"`
+	RequiredQueryKey   string `json:"requiredQueryKey"`
+	RequiredQueryValue string `json:"requiredQueryValue"`
+	ExpectedStatus     int    `json:"expectedStatus"`
+	RequireAuth        bool   `json:"requireAuth"`
+	PassFeedback       string `json:"passFeedback"`
+	FailFeedback       string `json:"failFeedback"`
 }
 
 func (g *HTTPGrader) HandleMockProxy(w http.ResponseWriter, r *http.Request) {
@@ -158,11 +162,27 @@ func (g *HTTPGrader) HandleMockProxy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Check protected paths
-	if state.isProtected(subPath) && !hasValidToken {
+	// Check protected & admin-only paths
+	if (state.isProtected(subPath) || state.isAdminOnly(subPath)) && !hasValidToken {
 		g.respondAndRecord(r.Context(), w, user.ID, challengeID, r.Method, subPath, false, r.URL.Query(), http.StatusUnauthorized, map[string]any{
 			"status":  "error",
 			"message": "Token Bearer tidak ada atau tidak valid. Kirim header Authorization: Bearer <token>.",
+		})
+		return
+	}
+
+	if state.isAdminOnly(subPath) {
+		role := state.userRole(authedEmail)
+		if role != "admin" {
+			g.respondAndRecord(r.Context(), w, user.ID, challengeID, r.Method, subPath, hasValidToken, r.URL.Query(), http.StatusForbidden, map[string]any{
+				"status":  "error",
+				"message": "Akses ditolak: hanya admin yang diizinkan membuka endpoint ini.",
+			})
+			return
+		}
+		g.respondAndRecord(r.Context(), w, user.ID, challengeID, r.Method, subPath, hasValidToken, r.URL.Query(), http.StatusOK, map[string]any{
+			"status": "success",
+			"data":   map[string]any{"report": "Ringkasan laporan admin"},
 		})
 		return
 	}
@@ -335,8 +355,22 @@ func (g *HTTPGrader) Evaluate(ctx context.Context, job models.EvaluationJob) mod
 	for _, crit := range spec.Criteria {
 		passed := false
 		for _, tr := range traces {
+			pathMatch := strings.HasPrefix(tr.Path, crit.PathPrefix)
+			if crit.ExactPath != "" {
+				pathMatch = tr.Path == crit.ExactPath
+			}
+			queryMatch := true
+			if crit.RequiredQueryKey != "" {
+				val, ok := tr.Query[crit.RequiredQueryKey]
+				if !ok || strings.TrimSpace(val) == "" {
+					queryMatch = false
+				} else if crit.RequiredQueryValue != "" && !strings.EqualFold(val, crit.RequiredQueryValue) {
+					queryMatch = false
+				}
+			}
 			if strings.EqualFold(tr.Method, crit.Method) &&
-				strings.HasPrefix(tr.Path, crit.PathPrefix) &&
+				pathMatch &&
+				queryMatch &&
 				tr.Status == crit.ExpectedStatus &&
 				(!crit.RequireAuth || tr.UsedAuthToken) {
 				passed = true
@@ -465,6 +499,27 @@ func (s *mockState) isProtected(path string) bool {
 		}
 	}
 	return false
+}
+
+func (s *mockState) isAdminOnly(path string) bool {
+	for _, p := range s.AdminOnlyPaths {
+		if strings.HasPrefix(path, p) {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *mockState) userRole(email string) string {
+	for _, u := range s.Users {
+		if strings.EqualFold(u["email"], email) {
+			if r := u["role"]; r != "" {
+				return r
+			}
+			return "student"
+		}
+	}
+	return "student"
 }
 
 func filterItems(items []map[string]any, q map[string][]string) []map[string]any {

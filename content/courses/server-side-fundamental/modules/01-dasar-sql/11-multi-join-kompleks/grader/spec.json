@@ -1,0 +1,31 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_multi_join_alias",
+      "title": "Menggabungkan 3 tabel + 2 alias users dan menamai kolom dengan AS sesuai spesifikasi",
+      "topicTag": "Multi-JOIN & Alias",
+      "type": "dql_result",
+      "weight": 55,
+      "referenceQuery": "SELECT t.id AS task_id, t.title AS task_title, p.name AS project_name, creator.name AS creator_name, assignee.name AS assignee_name FROM tasks t INNER JOIN projects p ON p.id = t.project_id INNER JOIN users creator ON creator.id = t.creator_id INNER JOIN users assignee ON assignee.id = t.assignee_id WHERE t.status != 'done' ORDER BY t.id ASC",
+      "strictOrder": false,
+      "strictColumnNames": true,
+      "checkHidden": false,
+      "passFeedback": "Multi-JOIN dengan dua alias tabel users dan alias kolom sudah tepat.",
+      "failFeedback": "Periksa alias join creator (creator_id) vs assignee (assignee_id) serta alias kolom task_id, task_title, project_name, creator_name, assignee_name."
+    },
+    {
+      "id": "c2_filter_order_hidden",
+      "title": "Menyaring t.status != 'done', urutan ASC, dan lolos dataset tambahan",
+      "topicTag": "Alias Tabel & Kolom",
+      "type": "dql_result",
+      "weight": 45,
+      "referenceQuery": "SELECT t.id AS task_id, t.title AS task_title, p.name AS project_name, creator.name AS creator_name, assignee.name AS assignee_name FROM tasks t INNER JOIN projects p ON p.id = t.project_id INNER JOIN users creator ON creator.id = t.creator_id INNER JOIN users assignee ON assignee.id = t.assignee_id WHERE t.status != 'done' ORDER BY t.id ASC",
+      "strictOrder": true,
+      "strictColumnNames": true,
+      "checkHidden": true,
+      "passFeedback": "Filter status dan pengurutan t.id ASC akurat pada seluruh dataset.",
+      "failFeedback": "Pastikan WHERE t.status != 'done' dan ORDER BY t.id ASC terpasang."
+    }
+  ]
+}

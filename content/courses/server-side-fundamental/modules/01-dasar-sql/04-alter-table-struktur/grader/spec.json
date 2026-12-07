@@ -1,0 +1,47 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_add_modify_unique",
+      "title": "Menambah kolom views, mengubah title jadi NOT NULL, dan membuat slug UNIQUE",
+      "topicTag": "ALTER TABLE",
+      "type": "ddl_schema",
+      "weight": 45,
+      "table": "articles",
+      "expectedColumns": [
+        { "name": "views", "typePrefix": "int", "nullable": false, "defaultVal": "0" },
+        { "name": "title", "typePrefix": "varchar(150)", "nullable": false },
+        { "name": "slug", "typePrefix": "varchar", "nullable": false, "key": "UNI" }
+      ],
+      "passFeedback": "Kolom views, pembaruan title NOT NULL, dan UNIQUE slug berhasil diterapkan.",
+      "failFeedback": "Periksa kembali ADD COLUMN views, MODIFY COLUMN title VARCHAR(150) NOT NULL, dan ADD CONSTRAINT UNIQUE (slug)."
+    },
+    {
+      "id": "c2_drop_column",
+      "title": "Menghapus kolom lama legacy_note menggunakan DROP COLUMN",
+      "topicTag": "ALTER TABLE",
+      "type": "ddl_schema",
+      "weight": 25,
+      "table": "articles",
+      "forbiddenColumns": ["legacy_note"],
+      "passFeedback": "Kolom legacy_note sudah berhasil dihapus dari tabel articles.",
+      "failFeedback": "Kolom legacy_note masih ada. Jalankan ALTER TABLE articles DROP COLUMN legacy_note."
+    },
+    {
+      "id": "c3_behavior_after_alter",
+      "title": "Tabel menolak title NULL serta slug kembar setelah ALTER TABLE",
+      "topicTag": "ALTER TABLE",
+      "type": "ddl_behavior",
+      "weight": 30,
+      "validStatements": [
+        "INSERT INTO articles (title, slug) VALUES ('Belajar SQL Dasar', 'belajar-sql-dasar')"
+      ],
+      "invalidStatements": [
+        "INSERT INTO articles (title, slug) VALUES (NULL, 'artikel-tanpa-judul')",
+        "INSERT INTO articles (title, slug) VALUES ('Duplikat', 'pengenalan-web')"
+      ],
+      "passFeedback": "Perubahan struktur berjalan aktif dan melindungi integritas data baru.",
+      "failFeedback": "Setelah ALTER, tabel masih menerima title NULL atau slug ganda."
+    }
+  ]
+}

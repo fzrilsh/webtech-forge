@@ -1,0 +1,52 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_login",
+      "title": "Login untuk memperoleh Bearer token (POST /auth/login -> 200)",
+      "topicTag": "Autentikasi HTTP",
+      "weight": 25,
+      "method": "POST",
+      "exactPath": "/auth/login",
+      "expectedStatus": 200,
+      "passFeedback": "Login berhasil.",
+      "failFeedback": "Jalankan POST /auth/login terlebih dahulu."
+    },
+    {
+      "id": "c2_get_notes",
+      "title": "Membaca daftar catatan memakai token (GET /notes -> 200)",
+      "topicTag": "GET & POST",
+      "weight": 25,
+      "method": "GET",
+      "exactPath": "/notes",
+      "expectedStatus": 200,
+      "requireAuth": true,
+      "passFeedback": "Daftar catatan terproteksi berhasil diambil.",
+      "failFeedback": "Kirim GET /notes dengan Authorization: Bearer <token>."
+    },
+    {
+      "id": "c3_post_notes",
+      "title": "Menambah catatan baru memakai token (POST /notes -> 201)",
+      "topicTag": "GET & POST",
+      "weight": 25,
+      "method": "POST",
+      "exactPath": "/notes",
+      "expectedStatus": 201,
+      "requireAuth": true,
+      "passFeedback": "Catatan baru berhasil ditambahkan.",
+      "failFeedback": "Kirim POST /notes berisi {\"title\": \"...\"} dengan Bearer token."
+    },
+    {
+      "id": "c4_delete_note",
+      "title": "Menghapus catatan lama memakai token (DELETE /notes/1 -> 200)",
+      "topicTag": "PUT & DELETE",
+      "weight": 25,
+      "method": "DELETE",
+      "pathPrefix": "/notes/",
+      "expectedStatus": 200,
+      "requireAuth": true,
+      "passFeedback": "Catatan lama berhasil dihapus dengan aman.",
+      "failFeedback": "Kirim DELETE /notes/1 dengan Bearer token."
+    }
+  ]
+}

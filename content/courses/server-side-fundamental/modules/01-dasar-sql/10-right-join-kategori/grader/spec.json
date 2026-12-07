@@ -1,0 +1,31 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_right_join",
+      "title": "Menampilkan semua kategori memakai RIGHT JOIN beserta COALESCE stock",
+      "topicTag": "RIGHT JOIN",
+      "type": "dql_result",
+      "weight": 50,
+      "referenceQuery": "SELECT c.name AS category_name, p.name AS product_name, COALESCE(p.stock, 0) AS stock FROM products p RIGHT JOIN categories c ON c.id = p.category_id ORDER BY c.id ASC, p.id ASC",
+      "strictOrder": false,
+      "strictColumnNames": true,
+      "checkHidden": false,
+      "passFeedback": "RIGHT JOIN dan penanganan nilai NULL dengan COALESCE sudah tepat.",
+      "failFeedback": "Pastikan menggunakan RIGHT JOIN categories c ON c.id = p.category_id dan alias category_name, product_name, stock."
+    },
+    {
+      "id": "c2_order_hidden",
+      "title": "Urutan c.id ASC, p.id ASC dan lolos pada dataset tambahan",
+      "topicTag": "RIGHT JOIN",
+      "type": "dql_result",
+      "weight": 50,
+      "referenceQuery": "SELECT c.name AS category_name, p.name AS product_name, COALESCE(p.stock, 0) AS stock FROM products p RIGHT JOIN categories c ON c.id = p.category_id ORDER BY c.id ASC, p.id ASC",
+      "strictOrder": true,
+      "strictColumnNames": true,
+      "checkHidden": true,
+      "passFeedback": "Pengurutan dan hasil RIGHT JOIN akurat di semua dataset.",
+      "failFeedback": "Periksa ORDER BY c.id ASC, p.id ASC."
+    }
+  ]
+}

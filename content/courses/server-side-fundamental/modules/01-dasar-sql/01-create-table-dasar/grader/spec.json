@@ -1,0 +1,38 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_students_columns",
+      "title": "Tabel students memiliki seluruh kolom, tipe data, PRIMARY KEY, dan NOT NULL sesuai spesifikasi",
+      "topicTag": "CREATE TABLE",
+      "type": "ddl_schema",
+      "weight": 65,
+      "table": "students",
+      "expectedColumns": [
+        { "name": "id", "typePrefix": "int", "nullable": false, "key": "PRI" },
+        { "name": "nis", "typePrefix": "varchar", "nullable": false },
+        { "name": "full_name", "typePrefix": "varchar", "nullable": false },
+        { "name": "grade_level", "typePrefix": "int", "nullable": false },
+        { "name": "enrolled_date", "typePrefix": "date", "nullable": true }
+      ],
+      "passFeedback": "Struktur kolom dan aturan wajib isi tabel students sudah tepat.",
+      "failFeedback": "Periksa nama kolom, tipe data (INT/VARCHAR/DATE), PRIMARY KEY, dan NOT NULL pada tabel students."
+    },
+    {
+      "id": "c2_students_behavior",
+      "title": "Tabel dapat menerima data valid dan menolak jika kolom wajib kosong",
+      "topicTag": "Tipe Data SQL",
+      "type": "ddl_behavior",
+      "weight": 35,
+      "validStatements": [
+        "INSERT INTO students (nis, full_name, grade_level, enrolled_date) VALUES ('2026001', 'Budi Santoso', 11, '2026-07-15')",
+        "INSERT INTO students (nis, full_name, grade_level) VALUES ('2026002', 'Siti Aminah', 10)"
+      ],
+      "invalidStatements": [
+        "INSERT INTO students (nis, grade_level) VALUES ('2026003', 10)"
+      ],
+      "passFeedback": "Tabel menerima input lengkap maupun tanpa enrolled_date, serta menolak full_name yang kosong.",
+      "failFeedback": "Pastikan id menggunakan AUTO_INCREMENT, enrolled_date boleh NULL, dan full_name wajib NOT NULL."
+    }
+  ]
+}

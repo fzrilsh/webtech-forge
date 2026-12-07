@@ -1,0 +1,24 @@
+{
+  "slug": "02-path-param-dan-404",
+  "title": "Membaca Satu Data (Path Parameter & 404)",
+  "summary": "Mengambil detail satu item lewat ID di URL dan memahami kapan server mengembalikan status 404 Not Found.",
+  "difficulty": "basic",
+  "topicTags": ["HTTP Dasar", "Status Code"],
+  "workspaceType": "http-client",
+  "evaluatorType": "eval-http-flow",
+  "executionPlane": "server",
+  "editableFiles": [],
+  "graderConfig": {
+    "httpPreset": {
+      "defaultMethod": "GET",
+      "defaultPath": "/books/1",
+      "defaultBody": "{}",
+      "suggestedEndpoints": [
+        "GET /books/1",
+        "GET /books/999"
+      ]
+    }
+  },
+  "maxScore": 100,
+  "orderIndex": 2
+}

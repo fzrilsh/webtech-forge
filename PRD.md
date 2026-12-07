@@ -149,16 +149,30 @@ Menggunakan `<meta name="color-scheme" content="dark">` sebagai default dengan t
 
 Kurikulum disusun bertahap dari dasar menggunakan studi kasus sederhana yang dekat dengan keseharian:
 
-1. **Modul 1 — Dasar Database & SQL (`01-dasar-sql`, `eval-mysql`, companion `mysql_phpmyadmin`):**
-   - `01-select-filter-urut`: Membaca, menyaring, dan mengurutkan daftar buku (`SELECT`, `WHERE`, `ORDER BY`, `LIMIT`).
-   - `02-insert-update-delete`: Menambah, memperbarui, dan menghapus data dengan aman (`INSERT`, `UPDATE`, `DELETE` + anti-collateral check).
-   - `03-create-table-aturan`: Merancang tabel `products` & `orders` dengan tipe data dan constraint (`PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `CHECK`).
-   - `04-relasi-join`: Menghubungkan tabel pelanggan, pesanan, dan produk (`FOREIGN KEY`, `INNER JOIN`, `LEFT JOIN`, alias).
-   - `05-agregasi-laporan`: Membuat ringkasan laporan penjualan (`COUNT`, `SUM`, `GROUP BY`, `HAVING`) + eksplorasi di pengelola database phpMyAdmin.
-2. **Modul 2 — Cara Kerja HTTP & REST API (`02-http-rest-api`, `eval-http-flow`):**
-   - `01-mengenal-get-post`: Mengambil daftar item, membaca detail (`404` bila tidak ada), dan membuat data baru (`POST` -> `201`).
-   - `02-validasi-status-http`: Memahami validasi gagal (`422`), pembaruan data (`PUT`), dan penghapusan data (`DELETE`).
-   - `03-alur-login-token`: Alur login untuk memperoleh Bearer Token, error `401` tanpa token, dan akses endpoint terproteksi.
+1. **Modul 1 — Dasar Database & SQL (`01-dasar-sql`, `eval-mysql`, companion `mysql_phpmyadmin`, 14 Latihan):**
+   - `01-create-table-dasar`: Membuat tabel pertama dengan tipe data, `PRIMARY KEY`, `AUTO_INCREMENT`, `NOT NULL`.
+   - `02-create-table-constraint`: Aturan data `UNIQUE`, `DEFAULT`, dan `CHECK`.
+   - `03-create-table-foreign-key`: Menghubungkan tabel dengan `FOREIGN KEY`, `REFERENCES`, `ON DELETE CASCADE`, dan `ON DELETE RESTRICT`.
+   - `04-alter-table-struktur`: Mengubah struktur tabel memakai `ALTER TABLE` (`ADD COLUMN`, `MODIFY COLUMN`, `ADD CONSTRAINT UNIQUE`, `DROP COLUMN`).
+   - `05-select-dasar-where`: Memilih kolom dan menyaring baris (`SELECT`, `WHERE`, `AND`, `OR`).
+   - `06-select-urut-cari-batas`: Pencarian `LIKE`, rentang `BETWEEN`, pengurutan `ORDER BY`, dan batas `LIMIT`.
+   - `07-insert-update-delete`: Mengelola data dengan aman (`INSERT`, `UPDATE`, `DELETE` + anti-collateral check).
+   - `08-inner-join-alias`: Menggabungkan 2 tabel memakai `INNER JOIN`, alias tabel, dan alias kolom `AS`.
+   - `09-left-join-data-kosong`: Mencari data tanpa pasangan memakai `LEFT JOIN` dan `IS NULL`.
+   - `10-right-join-kategori`: Mempertahankan seluruh baris tabel kanan memakai `RIGHT JOIN` + `COALESCE`.
+   - `11-multi-join-kompleks`: `JOIN` 3+ tabel dan 2 foreign key ke tabel yang sama (`creator` & `assignee` alias).
+   - `12-group-by-having`: Agregasi laporan (`COUNT`, `SUM`, `GROUP BY`, `HAVING`, `ORDER BY`).
+   - `13-gabungan-alter-dml`: Kasus gabungan `ALTER TABLE` + `CHECK` + `UPDATE` bersyarat.
+   - `14-gabungan-join-groupby-laporan`: Kasus gabungan `JOIN` 3 tabel + alias + `GROUP BY` + `HAVING` + eksplorasi phpMyAdmin.
+2. **Modul 2 — Cara Kerja HTTP & REST API (`02-http-rest-api`, `eval-http-flow`, 8 Latihan):**
+   - `01-request-response-get`: Mengenal Request, Response, dan JSON melalui `GET`.
+   - `02-path-param-dan-404`: Membaca satu data via Path Parameter dan status `404`.
+   - `03-query-string-filter`: Menyaring daftar data menggunakan Query String (`?key=value`).
+   - `04-mengirim-data-post-201`: Menambahkan data baru memakai `POST` JSON hingga status `201`.
+   - `05-error-klien-400-422`: Membedakan error sintaks JSON (`400`) vs error validasi (`422`).
+   - `06-ubah-hapus-put-delete`: Memperbarui (`PUT`), menghapus (`DELETE`), dan memverifikasi `404`.
+   - `07-header-auth-401-403`: Header `Authorization` dan perbedaan `401 Unauthorized` vs `403 Forbidden`.
+   - `08-alur-lengkap-api-terproteksi`: Kasus gabungan Login -> Bearer Token -> `GET`, `POST`, dan `DELETE`.
 3. **Modul 3 — Membangun REST API dengan Laravel (`03-laravel-rest-api`, `eval-laravel-pest`):**
    - `01-route-json-pertama`: Route API pertama, response JSON konsisten, dan `404` JSON.
    - `02-validasi-crud-eloquent`: Validasi request (`422` format baku) dan simpan/ubah data via Eloquent Model.

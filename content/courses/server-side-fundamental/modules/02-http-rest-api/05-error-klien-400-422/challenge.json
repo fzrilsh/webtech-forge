@@ -1,0 +1,23 @@
+{
+  "slug": "05-error-klien-400-422",
+  "title": "Membedakan Error 400 (JSON Rusak) & 422 (Validasi)",
+  "summary": "Memahami perbedaan status 400 Bad Request saat format JSON salah dan 422 saat data wajib belum diisi.",
+  "difficulty": "basic",
+  "topicTags": ["Status Code", "Validasi API"],
+  "workspaceType": "http-client",
+  "evaluatorType": "eval-http-flow",
+  "executionPlane": "server",
+  "editableFiles": [],
+  "graderConfig": {
+    "httpPreset": {
+      "defaultMethod": "POST",
+      "defaultPath": "/items",
+      "defaultBody": "{\"name\": \"Spidol\",",
+      "suggestedEndpoints": [
+        "POST /items"
+      ]
+    }
+  },
+  "maxScore": 100,
+  "orderIndex": 5
+}

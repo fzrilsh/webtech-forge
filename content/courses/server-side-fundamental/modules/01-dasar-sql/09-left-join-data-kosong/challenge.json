@@ -1,0 +1,13 @@
+{
+  "slug": "09-left-join-data-kosong",
+  "title": "Mencari Data Tanpa Pasangan (LEFT JOIN)",
+  "summary": "Menggunakan LEFT JOIN dan IS NULL untuk menemukan anggota yang belum pernah meminjam buku.",
+  "difficulty": "intermediate",
+  "topicTags": ["LEFT JOIN", "Alias Tabel & Kolom"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 9
+}

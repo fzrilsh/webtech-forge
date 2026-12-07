@@ -1,0 +1,31 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_join_group_having",
+      "title": "JOIN 3 tabel, filter status 'paid', GROUP BY pelanggan, dan HAVING >= 150000",
+      "topicTag": "Multi-JOIN & Alias",
+      "type": "dql_result",
+      "weight": 55,
+      "referenceQuery": "SELECT c.name AS customer_name, COUNT(o.id) AS total_orders, SUM(o.qty) AS total_qty, SUM(o.qty * p.price) AS total_spent FROM orders o INNER JOIN customers c ON c.id = o.customer_id INNER JOIN products p ON p.id = o.product_id WHERE o.status = 'paid' GROUP BY c.id, c.name HAVING SUM(o.qty * p.price) >= 150000 ORDER BY total_spent DESC, c.id ASC",
+      "strictOrder": false,
+      "strictColumnNames": true,
+      "checkHidden": false,
+      "passFeedback": "JOIN 3 tabel, perhitungan agregasi, filter status, dan HAVING sudah tepat.",
+      "failFeedback": "Periksa JOIN ke customers & products, WHERE o.status = 'paid', GROUP BY c.id, c.name, dan HAVING SUM(o.qty * p.price) >= 150000."
+    },
+    {
+      "id": "c2_order_hidden",
+      "title": "Urutan total_spent DESC dan lolos dataset tersembunyi",
+      "topicTag": "HAVING",
+      "type": "dql_result",
+      "weight": 45,
+      "referenceQuery": "SELECT c.name AS customer_name, COUNT(o.id) AS total_orders, SUM(o.qty) AS total_qty, SUM(o.qty * p.price) AS total_spent FROM orders o INNER JOIN customers c ON c.id = o.customer_id INNER JOIN products p ON p.id = o.product_id WHERE o.status = 'paid' GROUP BY c.id, c.name HAVING SUM(o.qty * p.price) >= 150000 ORDER BY total_spent DESC, c.id ASC",
+      "strictOrder": true,
+      "strictColumnNames": true,
+      "checkHidden": true,
+      "passFeedback": "Laporan gabungan berjalan akurat pada semua dataset.",
+      "failFeedback": "Pastikan diurutkan ORDER BY total_spent DESC, c.id ASC."
+    }
+  ]
+}
