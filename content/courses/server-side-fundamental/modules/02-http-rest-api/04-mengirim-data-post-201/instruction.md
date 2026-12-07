@@ -2,11 +2,13 @@
 
 Untuk **membuat data baru** di server, kita memakai method **`POST`** disertai **Body JSON** yang berisi data yang mau disimpan.
 
-Jika data berhasil dibuat, server membalas status **`201` (Created)** — bukan sekadar `200`.
+Jika data berhasil dibuat, server membalas status **`201` (Created)**, bukan sekadar `200`.
 
 ## Langkah Praktik
 
-1. Kirim **`POST /books`** dengan body JSON berisi `"title"` dan `"author"` (pastikan Status **`201`** muncul).
-2. Setelah itu, kirim **`GET /books`** untuk membuktikan buku baru Anda benar-benar sudah tersimpan di dalam daftar!
+| Langkah | Method | Path | Body JSON | Status Diharapkan |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `POST` | `/books` | Berisi `"title"` dan `"author"` | `201` |
+| 2 | `GET` | `/books` | - | `200` (membuktikan data baru tersimpan) |
 
 Lalu tekan **Periksa Jawaban**.

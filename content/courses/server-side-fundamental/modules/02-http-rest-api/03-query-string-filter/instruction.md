@@ -4,7 +4,9 @@ Kalau Path Parameter (`/books/1`) dipakai untuk menunjuk **satu data spesifik**,
 
 ## Langkah Praktik
 
-1. Kirim `GET /books?category=Pemrograman` dan perhatikan hanya buku berkategori `'Pemrograman'` yang dikembalikan server.
-2. Kirim `GET /books?author=Budi` untuk menyaring berdasarkan nama penulis `'Budi'`.
+| Langkah | Method | Path | Status Diharapkan | Tujuan |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `GET` | `/books?category=Pemrograman` | `200` | Menyaring daftar buku kategori `'Pemrograman'` |
+| 2 | `GET` | `/books?author=Budi` | `200` | Menyaring daftar buku penulis `'Budi'` |
 
 Setelah kedua pencarian berhasil (`200 OK`), tekan **Periksa Jawaban**.

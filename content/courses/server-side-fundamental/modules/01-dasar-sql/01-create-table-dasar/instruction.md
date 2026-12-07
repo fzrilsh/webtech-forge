@@ -4,11 +4,14 @@ Sebelum bisa menyimpan data, kita harus merancang wadahnya terlebih dahulu berup
 
 ## Tugas Anda
 
-Buatlah sebuah tabel bernama **`students`** dengan kolom berikut:
-1. `id` — bertipe `INT`, sebagai `PRIMARY KEY`, dan `AUTO_INCREMENT`
-2. `nis` — bertipe `VARCHAR(20)`, wajib diisi (`NOT NULL`)
-3. `full_name` — bertipe `VARCHAR(120)`, wajib diisi (`NOT NULL`)
-4. `grade_level` — bertipe `INT`, wajib diisi (`NOT NULL`)
-5. `enrolled_date` — bertipe `DATE`, boleh kosong (`NULL` diperbolehkan)
+Buatlah sebuah tabel bernama **`students`** dengan struktur kolom berikut:
+
+| Kolom | Tipe Data | Aturan | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `id` | `INT` | `PRIMARY KEY`, `AUTO_INCREMENT` | Nomor urut otomatis |
+| `nis` | `VARCHAR(20)` | `NOT NULL` | Nomor induk siswa (wajib diisi) |
+| `full_name` | `VARCHAR(120)` | `NOT NULL` | Nama lengkap siswa |
+| `grade_level` | `INT` | `NOT NULL` | Tingkat kelas |
+| `enrolled_date` | `DATE` | `NULL` (opsional) | Tanggal masuk (boleh kosong) |
 
 > **Tips Pemula:** `AUTO_INCREMENT` membuat nomor `id` terisi otomatis (`1, 2, 3, ...`) setiap kali ada data siswa baru masuk.

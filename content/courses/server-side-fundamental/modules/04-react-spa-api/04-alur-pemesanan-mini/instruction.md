@@ -4,8 +4,12 @@ Pada latihan penutup ini, tersedia file utilitas `src/utils.js` (lihat tab hanya
 
 ## Tugas Anda
 
-Lengkapi `src/App.jsx`:
-1. Harga satuan produk adalah `25000`. Sediakan input jumlah (`data-testid="qty-input"`, default `1`) dan tampilkan total harga otomatis menggunakan `formatRupiah(qty * 25000)` pada `<p data-testid="total-display">`.
-2. Saat tombol `<button data-testid="order-btn">` diklik, kirim `POST /api/purchases` dengan `{ product_id: 1, quantity: Number(qty) }`.
-3. Jika API membalas **`201`**, tampilkan kode referensi dari `data.purchase.reference_code` di `<p data-testid="order-success">`.
-4. Jika API membalas **`409`** (stok habis/tidak cukup), tampilkan pesan error dari API (`err.response.data.message`) di `<p data-testid="order-error">`.
+Lengkapi `src/App.jsx` (harga satuan produk adalah `25000`):
+
+| Elemen / Kondisi | Atribut `data-testid` | Ketentuan |
+| :--- | :--- | :--- |
+| Input jumlah | `qty-input` | Nilai awal default `1` |
+| Tampilan total harga | `total-display` (`<p>`) | Hitung otomatis dengan `formatRupiah(qty * 25000)` |
+| Tombol pesan | `order-btn` (`<button>`) | Kirim `POST /api/purchases` dengan `{ product_id: 1, quantity: Number(qty) }` |
+| Respons sukses (`201`) | `order-success` (`<p>`) | Tampilkan `data.purchase.reference_code` |
+| Respons stok kurang (`409`) | `order-error` (`<p>`) | Tampilkan pesan error `err.response.data.message` |

@@ -4,33 +4,37 @@ Pada latihan ini sudah tersedia model `App\Models\Book` dan tabel `books` (`id`,
 
 ## Tugas Anda
 
-Lengkapi `routes/api.php` dan `app/Http/Controllers/BookController.php`:
+Lengkapi `routes/api.php` dan `app/Http/Controllers/BookController.php` sesuai spesifikasi endpoint berikut:
 
-1. **`GET /api/books`** (`BookController@index`):
-   - Ambil seluruh buku diurutkan berdasarkan `id` menaik (`orderBy('id')`).
-   - Kembalikan HTTP `200` dengan format:
-     ```json
-     {
-       "status": "success",
-       "data": {
-         "books": [ ... ]
-       }
-     }
-     ```
-2. **`GET /api/books/{id}`** (`BookController@show`):
-   - Jika buku ditemukan, kembalikan HTTP `200` dengan format:
-     ```json
-     {
-       "status": "success",
-       "data": {
-         "book": { ... }
-       }
-     }
-     ```
-   - Jika buku **tidak ditemukan**, kembalikan HTTP `404` dengan JSON:
-     ```json
-     {
-       "status": "error",
-       "message": "Book not found"
-     }
-     ```
+| Method | Endpoint | Controller Method | Kondisi & Status | Ketentuan |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/books` | `BookController@index` | `200` | Ambil seluruh buku urut `orderBy('id')` |
+| `GET` | `/api/books/{id}` | `BookController@show` | `200` (ada) / `404` (tidak ada) | Kembalikan detail buku atau pesan `Book not found` |
+
+Format JSON masing-masing respons:
+
+- **`GET /api/books` (`200`):**
+  ```json
+  {
+    "status": "success",
+    "data": {
+      "books": [ ... ]
+    }
+  }
+  ```
+- **`GET /api/books/{id}` (`200` jika ditemukan):**
+  ```json
+  {
+    "status": "success",
+    "data": {
+      "book": { ... }
+    }
+  }
+  ```
+- **`GET /api/books/{id}` (`404` jika tidak ditemukan):**
+  ```json
+  {
+    "status": "error",
+    "message": "Book not found"
+  }
+  ```

@@ -231,3 +231,62 @@ dialog::backdrop {
 .lesson-prose blockquote p {
   margin: 0;
 }
+
+.lesson-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 14px 0 18px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.lesson-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+  font-size: 13px;
+}
+
+.lesson-prose thead th {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  font-weight: 600;
+  text-align: left;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border-strong);
+  border-right: 1px solid var(--border-subtle);
+}
+
+.lesson-prose thead th:last-child {
+  border-right: none;
+}
+
+.lesson-prose tbody td {
+  padding: 7px 10px;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+  vertical-align: top;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.lesson-prose td code,
+.lesson-prose th code {
+  font-size: 11.5px;
+  padding: 1px 5px;
+  word-break: break-word;
+}
+
+.lesson-prose tbody td:last-child {
+  border-right: none;
+}
+
+.lesson-prose tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.lesson-prose tbody tr:nth-child(even) {
+  background-color: var(--bg-code);
+}

@@ -5,11 +5,17 @@ Karena kedua tabel sama-sama punya kolom `id`, kita perlu memakai **alias tabel*
 
 ## Tugas Anda
 
-Tulis query `SELECT` dengan `INNER JOIN`:
-1. Tampilkan tepat 4 kolom dengan nama alias berikut:
-   - `b.id` sebagai `book_id`
-   - `b.title` sebagai `book_title`
-   - `c.name` sebagai `category_name`
-   - `b.stock` sebagai `stock`
-2. Gabungkan `books b` dengan `categories c` pada `b.category_id = c.id`.
-3. Saring hanya buku yang stoknya minimal `1` (`b.stock > 0`), urutkan berdasarkan `b.id ASC`.
+Tulis query `SELECT` dengan `INNER JOIN` menggunakan pemetaan kolom dan aturan berikut:
+
+| Sumber Kolom | Alias Output |
+| :--- | :--- |
+| `b.id` | `book_id` |
+| `b.title` | `book_title` |
+| `c.name` | `category_name` |
+| `b.stock` | `stock` |
+
+| Aturan Query | Ketentuan |
+| :--- | :--- |
+| Penggabungan (`JOIN`) | `FROM books b INNER JOIN categories c ON b.category_id = c.id` |
+| Filter (`WHERE`) | Hanya buku dengan stok tersedia (`b.stock > 0`) |
+| Urutan (`ORDER BY`) | `b.id ASC` |

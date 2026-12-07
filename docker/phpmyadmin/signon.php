@@ -64,5 +64,16 @@ $_SESSION['PMA_single_signon_HMAC_secret'] = hash('sha1', $sessionName . '|' . $
 session_write_close();
 
 $targetDb = urlencode($creds['database']);
-header('Location: /pma/index.php?db=' . $targetDb, true, 302);
+$redirectUrl = '/pma/index.php?db=' . $targetDb;
+
+$isFetch = strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch'
+    || str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
+
+if ($isFetch) {
+    header('Content-Type: application/json');
+    echo json_encode(['ok' => true, 'redirectUrl' => $redirectUrl]);
+    exit;
+}
+
+header('Location: ' . $redirectUrl, true, 302);
 exit;

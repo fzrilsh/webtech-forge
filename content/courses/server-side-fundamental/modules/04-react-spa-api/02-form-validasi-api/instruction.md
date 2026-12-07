@@ -4,22 +4,26 @@ Ketika pengguna mengirim form dan server membalas status `422`, frontend wajib m
 
 ## Tugas Anda
 
-Lengkapi `src/App.jsx`:
-1. Sediakan form (`data-testid="book-form"`) berisi:
-   - Input `title` (`data-testid="input-title"`)
-   - Input `author` (`data-testid="input-author"`)
-   - Tombol kirim (`data-testid="submit-btn"`)
-2. Saat form dikirim (`onSubmit`), kirim `POST /api/books` dengan JSON `{ title, author }`.
-3. Jika server membalas `422` dengan body:
-   ```json
-   {
-     "status": "error",
-     "message": "Invalid request data",
-     "errors": {
-       "title": ["Judul buku wajib diisi."],
-       "author": ["Nama penulis wajib diisi."]
-     }
-   }
-   ```
-   Tampilkan pesan error masing-masing di elemen `<p data-testid="error-title">` dan `<p data-testid="error-author">`.
-4. Jika berhasil (`201`), tampilkan pesan sukses di `<p data-testid="success-message">` bertuliskan `"Buku berhasil ditambahkan"` dan bersihkan input.
+Lengkapi `src/App.jsx` untuk mengirim `POST /api/books` berisi JSON `{ title, author }` saat form dikirim (`onSubmit`):
+
+| Elemen / Kondisi | Atribut `data-testid` | Ketentuan |
+| :--- | :--- | :--- |
+| Form buku | `book-form` | Menangani event `onSubmit` |
+| Input judul | `input-title` | Nilai field `title` |
+| Input penulis | `input-author` | Nilai field `author` |
+| Tombol kirim | `submit-btn` | Mengirim form |
+| Error validasi judul (`422`) | `error-title` (`<p>`) | Pesan error dari `errors.title` |
+| Error validasi penulis (`422`) | `error-author` (`<p>`) | Pesan error dari `errors.author` |
+| Berhasil simpan (`201`) | `success-message` (`<p>`) | Teks `"Buku berhasil ditambahkan"` dan reset input |
+
+Contoh body respons `422` dari server:
+```json
+{
+  "status": "error",
+  "message": "Invalid request data",
+  "errors": {
+    "title": ["Judul buku wajib diisi."],
+    "author": ["Nama penulis wajib diisi."]
+  }
+}
+```

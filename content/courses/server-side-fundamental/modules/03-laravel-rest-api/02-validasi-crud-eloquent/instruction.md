@@ -1,30 +1,33 @@
 # Validasi 422 & Simpan Data Eloquent
 
-Lengkapi `routes/api.php` dan `BookController.php` untuk menambah dan mengubah data buku.
+Lengkapi `routes/api.php` dan `BookController.php` sesuai spesifikasi berikut:
 
-## Tugas Anda
+| Method | Endpoint | Controller Method | Status Sukses | Status Error |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/api/books` | `BookController@store` | `201` (`data.book`) | `422` (`Invalid request data`) |
+| `PUT` | `/api/books/{id}` | `BookController@update` | `200` (`data.book`) | `404` (tidak ditemukan), `422` (validasi gagal) |
 
-1. **`POST /api/books`** (`BookController@store`):
-   - Validasi input memakai `Validator::make($request->all(), ...)`:
-     - `title`: `required|string|max:150`
-     - `author`: `required|string|max:120`
-     - `stock`: `required|integer|min:0`
-   - Jika validasi gagal, kembalikan HTTP **`422`** dengan format JSON baku:
-     ```json
-     {
-       "status": "error",
-       "message": "Invalid request data",
-       "errors": { ... }
-     }
-     ```
-   - Jika valid, simpan ke database (`Book::create(...)`) dan kembalikan HTTP **`201`**:
-     ```json
-     {
-       "status": "success",
-       "data": { "book": { ... } }
-     }
-     ```
-2. **`PUT /api/books/{id}`** (`BookController@update`):
-   - Kembalikan `404` JSON jika buku tidak ditemukan.
-   - Validasi `title`, `author`, `stock` (sama seperti `store`), kembalikan `422` jika gagal.
-   - Perbarui buku dan kembalikan HTTP **`200`** dengan `{"status": "success", "data": {"book": ...}}`.
+Aturan validasi input menggunakan `Validator::make($request->all(), ...)`:
+
+| Field | Aturan Validasi |
+| :--- | :--- |
+| `title` | `required\|string\|max:150` |
+| `author` | `required\|string\|max:120` |
+| `stock` | `required\|integer\|min:0` |
+
+Format JSON respons:
+- **Validasi gagal (`422`):**
+  ```json
+  {
+    "status": "error",
+    "message": "Invalid request data",
+    "errors": { ... }
+  }
+  ```
+- **Sukses `store` (`201`) / `update` (`200`):**
+  ```json
+  {
+    "status": "success",
+    "data": { "book": { ... } }
+  }
+  ```

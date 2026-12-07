@@ -1,13 +1,18 @@
 # Membedakan Error `400` (JSON Rusak) & `422` (Validasi)
 
-Pemula sering bingung antara error **`400`** dan **`422`**:
-- **`400 Bad Request`**: Format JSON-nya sendiri rusak (misalnya kurung kurawal tidak ditutup atau koma berlebih), sehingga server bahkan tidak bisa membacanya.
-- **`422 Unprocessable Entity`**: Format JSON-nya sah, tetapi isinya melanggar aturan (misalnya kolom wajib `name` atau `stock` kosong).
+Pemula sering bingung membedakan error **`400`** dan **`422`**:
+
+| Kode Status | Arti | Penyebab Umum |
+| :--- | :--- | :--- |
+| `400 Bad Request` | Format JSON rusak | Kurung tidak lengkap atau koma berlebih sehingga tidak terbaca |
+| `422 Unprocessable Entity` | Validasi data gagal | Format JSON sah, tetapi field wajib kosong atau salah aturan |
 
 ## Langkah Praktik
 
-1. **Picu `400`:** Kirim `POST /items` dengan JSON rusak seperti `{"name": "Spidol",` (kurang tutup kurung).
-2. **Picu `422`:** Perbaiki format JSON menjadi `{}` (JSON sah, tetapi kosong) lalu kirim lagi `POST /items`.
-3. **Kirim data valid (`201`):** Isi `{"name": "Spidol", "stock": 10}` dan kirim `POST /items`.
+| Langkah | Method | Path | Body JSON | Status Diharapkan |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `POST` | `/items` | `{"name": "Spidol",` (JSON rusak) | `400` |
+| 2 | `POST` | `/items` | `{}` (kosong) | `422` |
+| 3 | `POST` | `/items` | `{"name": "Spidol", "stock": 10}` | `201` |
 
 Setelah mencoba ketiga kondisi tersebut, tekan **Periksa Jawaban**.

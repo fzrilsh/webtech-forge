@@ -41,6 +41,7 @@ export function SqlWorkspace({
   const [sandbox, setSandbox] = useState<SandboxInstance | null>(null);
   const [sandboxBusy, setSandboxBusy] = useState(false);
   const [sandboxErr, setSandboxErr] = useState('');
+  const [pmaDirectUrl, setPmaDirectUrl] = useState('');
   const [confirmDeleteDb, setConfirmDeleteDb] = useState(false);
 
   const loadSandboxStatus = async () => {
@@ -82,6 +83,7 @@ export function SqlWorkspace({
     try {
       await apiRequest('/api/sandboxes/mysql_phpmyadmin', { method: 'DELETE' });
       setSandbox(null);
+      setPmaDirectUrl('');
     } catch (err) {
       setSandboxErr(err instanceof ApiError ? err.message : 'Gagal menghapus database.');
     } finally {
@@ -92,24 +94,39 @@ export function SqlWorkspace({
   const handleOpenPMA = async () => {
     setSandboxBusy(true);
     setSandboxErr('');
+    setPmaDirectUrl('');
     try {
       const res = await apiRequest<{ token: string; signonUrl: string }>('/api/sandboxes/mysql_phpmyadmin/session', {
         method: 'POST',
       });
-      const form = document.createElement('form');
-      form.method = 'POST';
-      form.action = res.signonUrl;
-      form.target = '_blank';
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = 'token';
-      input.value = res.token;
-      form.appendChild(input);
-      document.body.appendChild(form);
-      form.submit();
-      document.body.removeChild(form);
+      const signonRes = await fetch(res.signonUrl, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'X-Requested-With': 'fetch',
+          Accept: 'application/json',
+        },
+        body: new URLSearchParams({ token: res.token }).toString(),
+      });
+      if (!signonRes.ok) {
+        const msg = (await signonRes.text()).trim();
+        throw new Error(msg || 'Gagal membuat sesi pengelola database.');
+      }
+      const data = (await signonRes.json()) as { redirectUrl?: string };
+      const targetUrl = data.redirectUrl || '/pma/';
+      const popup = window.open(targetUrl, '_blank', 'noopener');
+      if (!popup) {
+        setPmaDirectUrl(targetUrl);
+      }
     } catch (err) {
-      setSandboxErr(err instanceof ApiError ? err.message : 'Gagal membuka pengelola database.');
+      if (err instanceof ApiError) {
+        setSandboxErr(err.message);
+      } else if (err instanceof Error) {
+        setSandboxErr(err.message);
+      } else {
+        setSandboxErr('Gagal membuka pengelola database.');
+      }
     } finally {
       setSandboxBusy(false);
     }
@@ -258,6 +275,20 @@ export function SqlWorkspace({
               )}
             </div>
           </div>
+          {pmaDirectUrl && (
+            <p style={{ margin: '8px 0 0', fontSize: 12.5, color: 'var(--text-secondary)' }}>
+              Sesi database sudah aktif. Jika tab baru diblokir browser,{' '}
+              <a
+                href={pmaDirectUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'var(--accent)', textDecoration: 'underline' }}
+              >
+                klik di sini untuk membuka phpMyAdmin
+              </a>
+              .
+            </p>
+          )}
           {sandboxErr && (
             <p style={{ margin: '8px 0 0', fontSize: 12.5, color: 'var(--status-fail)' }}>{sandboxErr}</p>
           )}

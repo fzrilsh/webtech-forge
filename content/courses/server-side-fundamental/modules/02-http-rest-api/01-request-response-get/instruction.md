@@ -6,7 +6,8 @@ Pada REST API, jawaban server biasanya berupa teks terstruktur bernama **JSON**,
 
 ## Langkah Praktik
 
-1. Pastikan method di panel kanan terpilih **`GET`** (method untuk membaca data tanpa mengubah apa pun di server).
-2. Isi alamat path dengan `/books`.
-3. Tekan **Kirim Permintaan**, lalu amati isi JSON yang dikembalikan oleh server (`status` dan daftar `data`).
-4. Setelah mendapat **Status 200**, tekan **Periksa Jawaban**.
+| Langkah | Method | Path | Status Diharapkan | Tujuan |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `GET` | `/books` | `200` | Mengambil daftar buku dan mengamati format JSON (`status` dan `data`) |
+
+Setelah mendapat **Status 200**, tekan **Periksa Jawaban**.

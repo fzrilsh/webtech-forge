@@ -6,8 +6,10 @@ Di HTTP:
 
 ## Langkah Praktik
 
-1. **Perbarui item 1:** Kirim `PUT /items/1` dengan body JSON `{"name": "Spidol Hitam", "stock": 25}` (Status `200`).
-2. **Hapus item 2:** Kirim `DELETE /items/2` (Status `200`).
-3. **Pastikan sudah terhapus:** Kirim `GET /items/2` dan pastikan server sekarang membalas **`404`**.
+| Langkah | Method | Path | Body JSON | Status Diharapkan | Tujuan |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | `PUT` | `/items/1` | `{"name": "Spidol Hitam", "stock": 25}` | `200` | Memperbarui data item 1 |
+| 2 | `DELETE` | `/items/2` | - | `200` | Menghapus item 2 |
+| 3 | `GET` | `/items/2` | - | `404` | Memastikan item 2 sudah hilang |
 
 Setelah ketiga langkah selesai, tekan **Periksa Jawaban**.

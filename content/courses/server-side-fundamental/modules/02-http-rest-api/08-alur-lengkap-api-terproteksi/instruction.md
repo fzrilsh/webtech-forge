@@ -4,9 +4,11 @@ Sekarang gabungkan semua konsep HTTP yang sudah Anda pelajari dalam satu skenari
 
 ## Langkah Praktik
 
-1. **Login (`200`):** Kirim `POST /auth/login` dengan `email: "siswa@sekolah.id"` dan `password: "rahasia123"`, lalu klik **Pakai Token Hasil Login**.
-2. **Baca Daftar (`200`):** Kirim `GET /notes` dengan Bearer token.
-3. **Tambah Catatan Baru (`201`):** Kirim `POST /notes` dengan body `{"title": "Siap Belajar Laravel"}` dan Bearer token.
-4. **Hapus Catatan Lama (`200`):** Kirim `DELETE /notes/1` dengan Bearer token.
+| Langkah | Method | Path | Header / Body | Status Diharapkan |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `POST` | `/auth/login` | `{"email": "siswa@sekolah.id", "password": "rahasia123"}` lalu klik **Pakai Token Hasil Login** | `200` |
+| 2 | `GET` | `/notes` | Bearer token | `200` |
+| 3 | `POST` | `/notes` | Bearer token, body `{"title": "Siap Belajar Laravel"}` | `201` |
+| 4 | `DELETE` | `/notes/1` | Bearer token | `200` |
 
 Setelah keempat langkah sukses, tekan **Periksa Jawaban**.

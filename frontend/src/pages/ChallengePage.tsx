@@ -318,7 +318,16 @@ export function ChallengePage({ theme }: ChallengePageProps) {
               <div style={{ fontSize: 12.5, color: 'var(--text-muted)', marginBottom: 4 }}>
                 {challenge.module.title}
               </div>
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  table: ({ children, ...props }) => (
+                    <div className="lesson-table-wrap">
+                      <table {...props}>{children}</table>
+                    </div>
+                  ),
+                }}
+              >
                 {challenge.instructionMd}
               </ReactMarkdown>
             </div>
