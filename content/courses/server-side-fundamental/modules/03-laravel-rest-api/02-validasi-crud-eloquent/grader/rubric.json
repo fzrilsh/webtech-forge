@@ -1,0 +1,32 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_create",
+      "title": "POST /api/books menyimpan data ke database dan mengembalikan status 201",
+      "topicTag": "Eloquent CRUD",
+      "testMatch": "creates a new book with valid payload",
+      "weight": 35,
+      "passFeedback": "Data buku berhasil tersimpan dan respons 201 sesuai.",
+      "failFeedback": "Periksa route POST /api/books dan pemanggilan Book::create()."
+    },
+    {
+      "id": "c2_validation_422",
+      "title": "Mengembalikan format ERR422 baku saat input tidak valid",
+      "topicTag": "Validasi Laravel",
+      "testMatch": "returns standardized 422 validation envelope",
+      "weight": 35,
+      "passFeedback": "Format JSON validasi 422 (status, message, errors) sudah akurat.",
+      "failFeedback": "Pastikan gagal validasi mengembalikan status 422 dengan key status: 'error', message: 'Invalid request data', dan errors."
+    },
+    {
+      "id": "c3_update",
+      "title": "PUT /api/books/{id} memperbarui data buku dan mengembalikan status 200",
+      "topicTag": "Eloquent CRUD",
+      "testMatch": "updates an existing book via PUT",
+      "weight": 30,
+      "passFeedback": "Pembaruan buku via PUT berjalan dengan benar.",
+      "failFeedback": "Periksa route PUT /api/books/{id} dan logika update()."
+    }
+  ]
+}

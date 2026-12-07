@@ -1,0 +1,6 @@
+{
+  "slug": "04-react-spa-api",
+  "title": "Menghubungkan React ke REST API",
+  "description": "Mengubah template HTML menjadi komponen React, mengambil data API, menangani form & error 422, routing terproteksi, dan alur pemesanan.",
+  "orderIndex": 4
+}

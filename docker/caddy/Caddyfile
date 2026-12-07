@@ -1,0 +1,45 @@
+{
+	auto_https off
+	admin off
+}
+
+:80 {
+	encode gzip
+
+	# Server-Sent Events (zero buffering for real-time grading updates)
+	handle /api/submissions/*/stream {
+		reverse_proxy core-api:8080 {
+			flush_interval -1
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	# Core API & Health Checks
+	handle /api/* {
+		reverse_proxy core-api:8080 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	handle /healthz {
+		reverse_proxy core-api:8080
+	}
+
+	handle /readyz {
+		reverse_proxy core-api:8080
+	}
+
+	# Integrated phpMyAdmin Companion under /pma/
+	handle_path /pma/* {
+		reverse_proxy phpmyadmin:80 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	# Static React SPA served by core-api
+	handle {
+		reverse_proxy core-api:8080 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+}

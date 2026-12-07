@@ -1,0 +1,10 @@
+{
+  "resourceName": "items",
+  "requireAuth": false,
+  "requiredFields": ["name", "stock"],
+  "nextId": 3,
+  "items": [
+    { "id": 1, "name": "Spidol", "stock": 10 },
+    { "id": 2, "name": "Penghapus Papan", "stock": 5 }
+  ]
+}

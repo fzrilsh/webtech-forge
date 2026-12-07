@@ -1,0 +1,44 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_insert",
+      "title": "Menambahkan anggota baru id=4 (Siti Aminah)",
+      "topicTag": "INSERT & UPDATE",
+      "type": "dml_state",
+      "weight": 35,
+      "targetCheckQuery": "SELECT id, name, email, status FROM members WHERE id = 4",
+      "expectedTargetRows": [[4, "Siti Aminah", "siti@sekolah.id", "active"]],
+      "passFeedback": "Anggota baru berhasil ditambahkan dengan nilai kolom yang sesuai.",
+      "failFeedback": "Data anggota id=4 belum sesuai. Periksa perintah INSERT INTO members Anda."
+    },
+    {
+      "id": "c2_update_protected",
+      "title": "Mengubah status anggota id=2 tanpa merusak anggota id=1",
+      "topicTag": "Keamanan WHERE",
+      "type": "dml_state",
+      "weight": 35,
+      "targetCheckQuery": "SELECT id, status FROM members WHERE id = 2",
+      "expectedTargetRows": [[2, "active"]],
+      "protectTables": [
+        { "table": "members", "filterWhere": "id IN (1, 5)" }
+      ],
+      "passFeedback": "Status anggota id=2 berhasil diperbarui dan anggota lain tetap aman.",
+      "failFeedback": "Status anggota id=2 belum berubah menjadi 'active', atau anggota id=1 ikut terubah."
+    },
+    {
+      "id": "c3_delete_protected",
+      "title": "Menghapus tepat anggota id=3",
+      "topicTag": "Keamanan WHERE",
+      "type": "dml_state",
+      "weight": 30,
+      "targetCheckQuery": "SELECT COUNT(*) FROM members WHERE id = 3",
+      "expectedTargetRows": [[0]],
+      "protectTables": [
+        { "table": "members", "filterWhere": "id IN (1, 5)" }
+      ],
+      "passFeedback": "Anggota id=3 terhapus bersih tanpa menghapus data lain.",
+      "failFeedback": "Anggota id=3 masih ada di tabel atau data lain ikut terhapus."
+    }
+  ]
+}

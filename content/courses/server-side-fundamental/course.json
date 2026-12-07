@@ -1,0 +1,8 @@
+{
+  "slug": "server-side-fundamental",
+  "title": "Fundamental Web Server-Side",
+  "description": "Belajar dasar-dasar backend dan integrasi API secara bertahap: mulai dari merancang database MySQL, memahami cara kerja HTTP, membangun REST API Laravel, hingga menghubungkannya ke antarmuka React.",
+  "isPublished": true,
+  "sandboxProviders": ["mysql_phpmyadmin"],
+  "orderIndex": 1
+}

@@ -1,0 +1,32 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_list",
+      "title": "GET /api/books mengembalikan status 200 dan daftar buku dalam data.books",
+      "topicTag": "Laravel Routing",
+      "testMatch": "returns books list with success envelope",
+      "weight": 40,
+      "passFeedback": "Endpoint GET /api/books mengembalikan daftar buku dengan struktur JSON yang tepat.",
+      "failFeedback": "Periksa route GET /api/books dan pastikan JSON mengembalikan status: 'success' dan data.books."
+    },
+    {
+      "id": "c2_detail",
+      "title": "GET /api/books/{id} mengembalikan detail buku dalam data.book",
+      "topicTag": "JSON Response",
+      "testMatch": "returns single book detail when found",
+      "weight": 30,
+      "passFeedback": "Detail buku berhasil dikembalikan pada data.book.",
+      "failFeedback": "Pastikan GET /api/books/{id} mengembalikan status 200 dan data.book."
+    },
+    {
+      "id": "c3_not_found",
+      "title": "Mengembalikan JSON 404 saat buku tidak ditemukan",
+      "topicTag": "JSON Response",
+      "testMatch": "returns 404 json when book is missing",
+      "weight": 30,
+      "passFeedback": "Penanganan 404 JSON konsisten berjalan baik.",
+      "failFeedback": "Saat ID tidak ditemukan, kembalikan status 404 dengan {\"status\": \"error\", \"message\": \"Book not found\"}."
+    }
+  ]
+}

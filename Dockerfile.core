@@ -1,0 +1,42 @@
+# Stage 1: Build React SPA
+FROM node:22-alpine AS frontend-builder
+WORKDIR /build/frontend
+
+COPY frontend/package.json frontend/package-lock.json* ./
+RUN npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+COPY frontend/ ./
+RUN npm run build
+
+# Stage 2: Build Go Core API Binary
+FROM golang:1.25-alpine AS backend-builder
+WORKDIR /build/backend
+
+RUN apk add --no-cache ca-certificates
+COPY backend/go.mod backend/go.sum* ./
+RUN go mod download || true
+
+COPY backend/ ./
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/webtech-core ./cmd/server
+
+# Stage 3: Minimal Production Runtime
+FROM alpine:3.21
+WORKDIR /app
+
+RUN apk add --no-cache ca-certificates tzdata wget \
+    && addgroup -S -g 1000 app \
+    && adduser -S -u 1000 -G app app
+
+COPY --from=backend-builder /out/webtech-core /app/webtech-core
+COPY --from=frontend-builder /build/frontend/dist /app/web
+COPY content /app/content
+
+RUN chown -R app:app /app
+
+USER app
+EXPOSE 8080
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1
+
+ENTRYPOINT ["/app/webtech-core"]

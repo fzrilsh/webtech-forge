@@ -1,0 +1,13 @@
+{
+  "slug": "04-relasi-join",
+  "title": "Menggabungkan Tabel dengan JOIN",
+  "summary": "Menggunakan INNER JOIN dan alias untuk menggabungkan data peminjaman, anggota, dan buku.",
+  "difficulty": "basic",
+  "topicTags": ["Relasi JOIN", "Alias Tabel"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 4
+}

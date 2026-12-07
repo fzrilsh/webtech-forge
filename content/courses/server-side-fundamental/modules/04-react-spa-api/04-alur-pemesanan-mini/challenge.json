@@ -1,0 +1,13 @@
+{
+  "slug": "04-alur-pemesanan-mini",
+  "title": "Alur Pemesanan Mini: Hitung Total, 409 Stok, & Format Rupiah",
+  "summary": "Menggabungkan kalkulasi harga otomatis, pemanggilan POST API, penanganan konflik 409, dan format mata uang.",
+  "difficulty": "advanced",
+  "topicTags": ["Integrasi Transaksi", "Format & Utilitas"],
+  "workspaceType": "sandpack-react",
+  "evaluatorType": "eval-react-vitest",
+  "executionPlane": "server",
+  "editableFiles": ["src/App.jsx"],
+  "maxScore": 100,
+  "orderIndex": 4
+}

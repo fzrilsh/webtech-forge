@@ -1,0 +1,38 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_err_422",
+      "title": "Mengamati respons validasi gagal 422 pada POST /items",
+      "topicTag": "Status Code",
+      "weight": 30,
+      "method": "POST",
+      "pathPrefix": "/items",
+      "expectedStatus": 422,
+      "passFeedback": "Anda berhasil memicu dan mengamati struktur error validasi 422.",
+      "failFeedback": "Kirim POST /items dengan JSON kosong {} untuk melihat respons 422."
+    },
+    {
+      "id": "c2_put_update",
+      "title": "Memperbarui item menggunakan PUT /items/1 (status 200)",
+      "topicTag": "PUT & DELETE",
+      "weight": 35,
+      "method": "PUT",
+      "pathPrefix": "/items/",
+      "expectedStatus": 200,
+      "passFeedback": "Pembaruan item dengan PUT berhasil dilakukan.",
+      "failFeedback": "Kirim PUT ke /items/1 dengan JSON perubahan data hingga mendapat status 200."
+    },
+    {
+      "id": "c3_delete_item",
+      "title": "Menghapus item menggunakan DELETE /items/2 (status 200)",
+      "topicTag": "PUT & DELETE",
+      "weight": 35,
+      "method": "DELETE",
+      "pathPrefix": "/items/",
+      "expectedStatus": 200,
+      "passFeedback": "Penghapusan item dengan DELETE berhasil dilakukan.",
+      "failFeedback": "Kirim DELETE ke /items/2 hingga mendapat status 200."
+    }
+  ]
+}

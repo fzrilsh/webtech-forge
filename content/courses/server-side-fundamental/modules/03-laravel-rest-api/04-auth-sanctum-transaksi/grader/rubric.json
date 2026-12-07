@@ -1,0 +1,41 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_login_sanctum",
+      "title": "Login menerbitkan token Sanctum dan menolak kredensial salah (401)",
+      "topicTag": "Laravel Sanctum",
+      "testMatch": "authenticates user and issues sanctum token",
+      "weight": 25,
+      "passFeedback": "Login dan penerbitan token Sanctum berjalan baik.",
+      "failFeedback": "Periksa AuthController@login: validasi password via Hash::check dan terbitkan createToken()."
+    },
+    {
+      "id": "c2_protected_route",
+      "title": "Melindungi POST /api/purchases dengan middleware auth:sanctum (401 tanpa token)",
+      "topicTag": "Laravel Sanctum",
+      "testMatch": "rejects unauthenticated purchase with 401",
+      "weight": 20,
+      "passFeedback": "Endpoint pembelian terlindungi oleh middleware auth:sanctum.",
+      "failFeedback": "Pasang middleware('auth:sanctum') pada route POST /purchases."
+    },
+    {
+      "id": "c3_atomic_purchase",
+      "title": "Menghitung total_amount di server, membuat transaksi, dan mengurangi stok",
+      "topicTag": "DB::transaction & Stok",
+      "testMatch": "creates purchase atomically and deducts stock",
+      "weight": 30,
+      "passFeedback": "Transaksi atomik berhasil menghitung total di server dan mengurangi stok produk.",
+      "failFeedback": "Periksa perhitungan total_amount (price * quantity), pengurangan stok, dan respons 201."
+    },
+    {
+      "id": "c4_conflict_409",
+      "title": "Mengembalikan 409 Conflict saat stok tidak mencukupi tanpa mengubah stok",
+      "topicTag": "DB::transaction & Stok",
+      "testMatch": "returns 409 conflict when requested quantity exceeds stock",
+      "weight": 25,
+      "passFeedback": "Validasi kuota stok menolak permintaan berlebih dengan status 409.",
+      "failFeedback": "Jika quantity > stock, kembalikan status 409 dengan {\"status\": \"error\", \"message\": \"Not enough stock\"}."
+    }
+  ]
+}

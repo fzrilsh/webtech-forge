@@ -1,0 +1,17 @@
+{
+  "slug": "03-relasi-json-resource",
+  "title": "Relasi Eloquent & JsonResource",
+  "summary": "Memuat relasi bersarang secara efisien menggunakan with() dan merapikan format JSON dengan JsonResource.",
+  "difficulty": "intermediate",
+  "topicTags": ["Relasi Eloquent", "JsonResource"],
+  "workspaceType": "multi-file-ide",
+  "evaluatorType": "eval-laravel-pest",
+  "executionPlane": "server",
+  "editableFiles": [
+    "routes/api.php",
+    "app/Http/Resources/OrderResource.php",
+    "app/Http/Controllers/OrderController.php"
+  ],
+  "maxScore": 100,
+  "orderIndex": 3
+}

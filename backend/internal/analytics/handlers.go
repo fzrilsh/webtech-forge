@@ -1,0 +1,423 @@
+package analytics
+
+import (
+	"encoding/json"
+	"net/http"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/fzrilsh/webtech-forge/backend/internal/auth"
+	"github.com/fzrilsh/webtech-forge/backend/internal/httputil"
+	"github.com/fzrilsh/webtech-forge/backend/internal/models"
+	"github.com/go-chi/chi/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+type Handler struct {
+	db *pgxpool.Pool
+}
+
+func NewHandler(db *pgxpool.Pool) *Handler {
+	return &Handler{db: db}
+}
+
+func (h *Handler) HandleMyAnalytics(w http.ResponseWriter, r *http.Request) {
+	user, _ := auth.UserFromContext(r.Context())
+	ctx := r.Context()
+
+	// 1. Challenge progress & module breakdown
+	rows, err := h.db.Query(ctx, `
+		SELECT
+			m.id, m.title, m.order_index,
+			ch.id, ch.title, ch.max_score, ch.topic_tags,
+			COALESCE(MAX(s.score), 0) AS best_score,
+			COUNT(s.id) AS attempts
+		FROM challenges ch
+		JOIN modules m ON m.id = ch.module_id
+		JOIN courses c ON c.id = m.course_id
+		LEFT JOIN submissions s ON s.challenge_id = ch.id AND s.user_id = $1
+		WHERE c.is_published = TRUE
+		GROUP BY m.id, m.title, m.order_index, ch.id, ch.title, ch.max_score, ch.topic_tags, ch.order_index
+		ORDER BY m.order_index ASC, ch.order_index ASC
+	`, user.ID)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, "Gagal menghitung analitik belajar Anda.")
+		return
+	}
+	defer rows.Close()
+
+	type moduleProgress struct {
+		ModuleID   string `json:"moduleId"`
+		Title      string `json:"title"`
+		Total      int    `json:"total"`
+		Completed  int    `json:"completed"`
+		AvgScore   int    `json:"avgScore"`
+		scoreSum   int
+		attempted  int
+	}
+	type topicStat struct {
+		Topic     string `json:"topic"`
+		Total     int    `json:"total"`
+		Mastered  int    `json:"mastered"`
+		AvgScore  int    `json:"avgScore"`
+		scoreSum  int
+	}
+
+	modMap := map[string]*moduleProgress{}
+	modOrder := []string{}
+	topicMap := map[string]*topicStat{}
+
+	totalChallenges := 0
+	completedChallenges := 0
+	attemptedChallenges := 0
+	bestScoreSum := 0
+	totalAttempts := 0
+
+	challengeTitles := map[string]string{}
+
+	for rows.Next() {
+		var modID, modTitle, chlID, chlTitle string
+		var modOrderIdx, maxScore, bestScore, attempts int
+		var tagsRaw []byte
+		if err := rows.Scan(&modID, &modTitle, &modOrderIdx, &chlID, &chlTitle, &maxScore, &tagsRaw, &bestScore, &attempts); err != nil {
+			continue
+		}
+		challengeTitles[chlID] = chlTitle
+		totalChallenges++
+		totalAttempts += attempts
+		if attempts > 0 {
+			attemptedChallenges++
+			bestScoreSum += bestScore
+		}
+		if bestScore >= maxScore && maxScore > 0 {
+			completedChallenges++
+		}
+
+		mp, ok := modMap[modID]
+		if !ok {
+			mp = &moduleProgress{ModuleID: modID, Title: modTitle}
+			modMap[modID] = mp
+			modOrder = append(modOrder, modID)
+		}
+		mp.Total++
+		if bestScore >= maxScore && maxScore > 0 {
+			mp.Completed++
+		}
+		if attempts > 0 {
+			mp.attempted++
+			mp.scoreSum += bestScore
+		}
+
+		var tags []string
+		_ = json.Unmarshal(tagsRaw, &tags)
+		for _, tag := range tags {
+			ts, exists := topicMap[tag]
+			if !exists {
+				ts = &topicStat{Topic: tag}
+				topicMap[tag] = ts
+			}
+			ts.Total++
+			ts.scoreSum += bestScore
+			if bestScore >= maxScore && maxScore > 0 {
+				ts.Mastered++
+			}
+		}
+	}
+
+	modules := make([]moduleProgress, 0, len(modOrder))
+	for _, id := range modOrder {
+		mp := modMap[id]
+		if mp.attempted > 0 {
+			mp.AvgScore = mp.scoreSum / mp.attempted
+		}
+		modules = append(modules, *mp)
+	}
+
+	topics := make([]topicStat, 0, len(topicMap))
+	for _, ts := range topicMap {
+		if ts.Total > 0 {
+			ts.AvgScore = ts.scoreSum / ts.Total
+		}
+		topics = append(topics, *ts)
+	}
+	sort.Slice(topics, func(i, j int) bool {
+		return topics[i].AvgScore < topics[j].AvgScore
+	})
+
+	// 2. Weak criteria & recent attempts from user's submissions
+	subRows, err := h.db.Query(ctx, `
+		SELECT s.id, s.challenge_id, ch.title, s.status, s.score, s.max_score, s.rubric_results, s.created_at
+		FROM submissions s
+		JOIN challenges ch ON ch.id = s.challenge_id
+		WHERE s.user_id = $1
+		ORDER BY s.created_at DESC
+		LIMIT 40
+	`, user.ID)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, "Gagal memuat riwayat percobaan.")
+		return
+	}
+	defer subRows.Close()
+
+	type weakPattern struct {
+		CriteriaID     string `json:"criteriaId"`
+		Title          string `json:"title"`
+		TopicTag       string `json:"topicTag,omitempty"`
+		ChallengeID    string `json:"challengeId"`
+		ChallengeTitle string `json:"challengeTitle"`
+		FailCount      int    `json:"failCount"`
+		LastFeedback   string `json:"lastFeedback"`
+	}
+	type recentAttempt struct {
+		ID             string    `json:"id"`
+		ChallengeID    string    `json:"challengeId"`
+		ChallengeTitle string    `json:"challengeTitle"`
+		Status         string    `json:"status"`
+		Score          int       `json:"score"`
+		MaxScore       int       `json:"maxScore"`
+		CreatedAt      time.Time `json:"createdAt"`
+	}
+
+	weakMap := map[string]*weakPattern{}
+	recent := make([]recentAttempt, 0, 15)
+	timeline := make([]recentAttempt, 0, 20)
+	studyDays := map[string]bool{}
+
+	for subRows.Next() {
+		var id, chlID, chlTitle, status string
+		var score, maxScore int
+		var rubricRaw []byte
+		var createdAt time.Time
+		if subRows.Scan(&id, &chlID, &chlTitle, &status, &score, &maxScore, &rubricRaw, &createdAt) != nil {
+			continue
+		}
+		studyDays[createdAt.Format("2006-01-02")] = true
+
+		att := recentAttempt{
+			ID:             id,
+			ChallengeID:    chlID,
+			ChallengeTitle: chlTitle,
+			Status:         status,
+			Score:          score,
+			MaxScore:       maxScore,
+			CreatedAt:      createdAt,
+		}
+		if len(recent) < 12 {
+			recent = append(recent, att)
+		}
+		if len(timeline) < 20 {
+			timeline = append(timeline, att)
+		}
+
+		var rubric []models.RubricResult
+		_ = json.Unmarshal(rubricRaw, &rubric)
+		for _, rItem := range rubric {
+			if rItem.Passed {
+				continue
+			}
+			key := chlID + ":" + rItem.CriteriaID
+			wp, ok := weakMap[key]
+			if !ok {
+				wp = &weakPattern{
+					CriteriaID:     rItem.CriteriaID,
+					Title:          rItem.Title,
+					TopicTag:       rItem.TopicTag,
+					ChallengeID:    chlID,
+					ChallengeTitle: chlTitle,
+					LastFeedback:   rItem.Feedback,
+				}
+				weakMap[key] = wp
+			}
+			wp.FailCount++
+		}
+	}
+
+	// Reverse timeline to chronological ascending
+	for i, j := 0, len(timeline)-1; i < j; i, j = i+1, j-1 {
+		timeline[i], timeline[j] = timeline[j], timeline[i]
+	}
+
+	weakList := make([]weakPattern, 0, len(weakMap))
+	for _, wp := range weakMap {
+		weakList = append(weakList, *wp)
+	}
+	sort.Slice(weakList, func(i, j int) bool {
+		return weakList[i].FailCount > weakList[j].FailCount
+	})
+	if len(weakList) > 6 {
+		weakList = weakList[:6]
+	}
+
+	avgBest := 0
+	if attemptedChallenges > 0 {
+		avgBest = bestScoreSum / attemptedChallenges
+	}
+
+	httputil.JSON(w, http.StatusOK, map[string]any{
+		"summary": map[string]any{
+			"totalChallenges":     totalChallenges,
+			"completedChallenges": completedChallenges,
+			"attemptedChallenges": attemptedChallenges,
+			"averageBestScore":    avgBest,
+			"totalAttempts":       totalAttempts,
+			"activeDays":          len(studyDays),
+		},
+		"modules":        modules,
+		"topics":         topics,
+		"weakPatterns":   weakList,
+		"scoreTimeline":  timeline,
+		"recentAttempts": recent,
+	})
+}
+
+func (h *Handler) HandleMentorAnalytics(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	rows, err := h.db.Query(ctx, `
+		WITH best_per_challenge AS (
+			SELECT s.user_id, s.challenge_id, MAX(s.score) AS best_score, COUNT(*) AS attempts
+			FROM submissions s
+			GROUP BY s.user_id, s.challenge_id
+		),
+		total_chl AS (
+			SELECT COUNT(*) AS cnt FROM challenges
+		)
+		SELECT
+			u.id, u.name, u.email, u.created_at,
+			COUNT(b.challenge_id) FILTER (WHERE b.best_score >= ch.max_score) AS completed,
+			COALESCE(ROUND(AVG(b.best_score)), 0)::int AS avg_score,
+			COALESCE(SUM(b.attempts), 0)::int AS total_attempts,
+			(SELECT cnt FROM total_chl) AS total_challenges
+		FROM users u
+		LEFT JOIN best_per_challenge b ON b.user_id = u.id
+		LEFT JOIN challenges ch ON ch.id = b.challenge_id
+		WHERE u.role = 'student'
+		GROUP BY u.id
+		ORDER BY completed DESC, avg_score DESC, u.name ASC
+	`)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, "Gagal memuat rekap progres siswa.")
+		return
+	}
+	defer rows.Close()
+
+	students := make([]map[string]any, 0)
+	for rows.Next() {
+		var id, name, email string
+		var createdAt time.Time
+		var completed, avgScore, totalAttempts, totalChallenges int
+		if rows.Scan(&id, &name, &email, &createdAt, &completed, &avgScore, &totalAttempts, &totalChallenges) == nil {
+			students = append(students, map[string]any{
+				"id":              id,
+				"name":            name,
+				"email":           email,
+				"completed":       completed,
+				"totalChallenges": totalChallenges,
+				"avgScore":        avgScore,
+				"totalAttempts":   totalAttempts,
+				"joinedAt":        createdAt,
+			})
+		}
+	}
+
+	httputil.JSON(w, http.StatusOK, map[string]any{
+		"students": students,
+	})
+}
+
+func (h *Handler) HandleListInviteCodes(w http.ResponseWriter, r *http.Request) {
+	rows, err := h.db.Query(r.Context(), `
+		SELECT id, code, label, max_uses, used_count, is_active, expires_at, created_at
+		FROM invite_codes
+		ORDER BY created_at DESC
+	`)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, "Gagal memuat daftar kode undangan.")
+		return
+	}
+	defer rows.Close()
+
+	codes := make([]map[string]any, 0)
+	for rows.Next() {
+		var id, code, label string
+		var maxUses, usedCount int
+		var isActive bool
+		var expiresAt *time.Time
+		var createdAt time.Time
+		if rows.Scan(&id, &code, &label, &maxUses, &usedCount, &isActive, &expiresAt, &createdAt) == nil {
+			codes = append(codes, map[string]any{
+				"id":        id,
+				"code":      code,
+				"label":     label,
+				"maxUses":   maxUses,
+				"usedCount": usedCount,
+				"isActive":  isActive,
+				"expiresAt": expiresAt,
+				"createdAt": createdAt,
+			})
+		}
+	}
+	httputil.JSON(w, http.StatusOK, map[string]any{"inviteCodes": codes})
+}
+
+type createInviteReq struct {
+	Code    string `json:"code"`
+	Label   string `json:"label"`
+	MaxUses int    `json:"maxUses"`
+}
+
+func (h *Handler) HandleCreateInviteCode(w http.ResponseWriter, r *http.Request) {
+	user, _ := auth.UserFromContext(r.Context())
+	var req createInviteReq
+	if err := httputil.DecodeJSON(r, &req); err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Format data kode undangan tidak valid.")
+		return
+	}
+	req.Code = strings.TrimSpace(strings.ToUpper(req.Code))
+	req.Label = strings.TrimSpace(req.Label)
+	if len(req.Code) < 4 {
+		httputil.ValidationError(w, "Kode undangan minimal 4 karakter.", map[string]string{
+			"code": "Minimal 4 huruf atau angka.",
+		})
+		return
+	}
+	if req.MaxUses < 0 {
+		req.MaxUses = 0
+	}
+
+	var id string
+	err := h.db.QueryRow(r.Context(), `
+		INSERT INTO invite_codes (code, label, max_uses, created_by)
+		VALUES ($1, $2, $3, $4)
+		RETURNING id
+	`, req.Code, req.Label, req.MaxUses, user.ID).Scan(&id)
+	if err != nil {
+		httputil.Error(w, http.StatusConflict, "Kode undangan tersebut sudah ada.")
+		return
+	}
+
+	httputil.JSON(w, http.StatusCreated, map[string]any{
+		"id":   id,
+		"code": req.Code,
+	})
+}
+
+type toggleInviteReq struct {
+	IsActive bool `json:"isActive"`
+}
+
+func (h *Handler) HandleToggleInviteCode(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	var req toggleInviteReq
+	if err := httputil.DecodeJSON(r, &req); err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Format request tidak valid.")
+		return
+	}
+	_, err := h.db.Exec(r.Context(), `UPDATE invite_codes SET is_active = $2 WHERE id = $1`, id, req.IsActive)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, "Gagal memperbarui status kode undangan.")
+		return
+	}
+	httputil.JSON(w, http.StatusOK, map[string]any{"updated": true})
+}

@@ -1,0 +1,31 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_alias_columns",
+      "title": "Alias kolom loan_id, member_name, dan book_title sesuai",
+      "topicTag": "Alias Tabel",
+      "type": "dql_result",
+      "weight": 40,
+      "referenceQuery": "SELECT l.id AS loan_id, m.name AS member_name, b.title AS book_title FROM loans l INNER JOIN members m ON m.id = l.member_id INNER JOIN books b ON b.id = l.book_id WHERE l.status = 'borrowed' ORDER BY l.id ASC",
+      "strictOrder": false,
+      "strictColumnNames": true,
+      "checkHidden": false,
+      "passFeedback": "Alias kolom dan hasil penggabungan tabel sudah tepat.",
+      "failFeedback": "Pastikan nama alias kolom tepat: loan_id, member_name, book_title dan JOIN memakai foreign key yang benar."
+    },
+    {
+      "id": "c2_filter_order_hidden",
+      "title": "Menyaring status 'borrowed', urutan ASC, dan lolos dataset tambahan",
+      "topicTag": "Relasi JOIN",
+      "type": "dql_result",
+      "weight": 60,
+      "referenceQuery": "SELECT l.id AS loan_id, m.name AS member_name, b.title AS book_title FROM loans l INNER JOIN members m ON m.id = l.member_id INNER JOIN books b ON b.id = l.book_id WHERE l.status = 'borrowed' ORDER BY l.id ASC",
+      "strictOrder": true,
+      "strictColumnNames": true,
+      "checkHidden": true,
+      "passFeedback": "Filter status, pengurutan ASC, dan JOIN multi-tabel berjalan akurat pada semua dataset.",
+      "failFeedback": "Periksa kondisi WHERE l.status = 'borrowed' atau urutan ORDER BY l.id ASC."
+    }
+  ]
+}

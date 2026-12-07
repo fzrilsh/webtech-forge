@@ -1,0 +1,17 @@
+{
+  "slug": "04-auth-sanctum-transaksi",
+  "title": "Autentikasi Token & Transaksi Atomik",
+  "summary": "Membuat login berbasis Sanctum token, melindungi route, dan mengurangi stok secara aman dengan DB::transaction.",
+  "difficulty": "advanced",
+  "topicTags": ["Laravel Sanctum", "DB::transaction & Stok"],
+  "workspaceType": "multi-file-ide",
+  "evaluatorType": "eval-laravel-pest",
+  "executionPlane": "server",
+  "editableFiles": [
+    "routes/api.php",
+    "app/Http/Controllers/AuthController.php",
+    "app/Http/Controllers/PurchaseController.php"
+  ],
+  "maxScore": 100,
+  "orderIndex": 4
+}

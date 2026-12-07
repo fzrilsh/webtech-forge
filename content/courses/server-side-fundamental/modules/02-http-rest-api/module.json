@@ -1,0 +1,6 @@
+{
+  "slug": "02-http-rest-api",
+  "title": "Cara Kerja HTTP & REST API",
+  "description": "Memahami pertukaran data antara klien dan server menggunakan HTTP Method, JSON, kode status, serta Bearer token.",
+  "orderIndex": 2
+}

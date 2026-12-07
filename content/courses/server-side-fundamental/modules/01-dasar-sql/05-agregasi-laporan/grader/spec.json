@@ -1,0 +1,31 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_groupby_having",
+      "title": "Mengelompokkan per kategori dan menyaring HAVING >= 100000",
+      "topicTag": "Agregasi & GROUP BY",
+      "type": "dql_result",
+      "weight": 50,
+      "referenceQuery": "SELECT category, SUM(qty) AS total_items, SUM(total_amount) AS total_revenue FROM sales GROUP BY category HAVING SUM(total_amount) >= 100000 ORDER BY total_revenue DESC",
+      "strictOrder": false,
+      "strictColumnNames": true,
+      "checkHidden": false,
+      "passFeedback": "Pengelompokan GROUP BY, alias agregasi, dan filter HAVING sudah tepat.",
+      "failFeedback": "Periksa alias total_items & total_revenue, GROUP BY category, dan syarat HAVING SUM(total_amount) >= 100000."
+    },
+    {
+      "id": "c2_order_hidden",
+      "title": "Urutan pendapatan tertinggi dan valid pada dataset tambahan",
+      "topicTag": "HAVING",
+      "type": "dql_result",
+      "weight": 50,
+      "referenceQuery": "SELECT category, SUM(qty) AS total_items, SUM(total_amount) AS total_revenue FROM sales GROUP BY category HAVING SUM(total_amount) >= 100000 ORDER BY total_revenue DESC",
+      "strictOrder": true,
+      "strictColumnNames": true,
+      "checkHidden": true,
+      "passFeedback": "Urutan DESC dan perhitungan agregasi akurat pada seluruh dataset.",
+      "failFeedback": "Pastikan hasil diurutkan ORDER BY total_revenue DESC."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "slug": "01-mengenal-get-post",
+  "title": "Mengenal GET, POST, dan Status 404",
+  "summary": "Mengirim permintaan GET untuk membaca data, mengenal 404 saat data tidak ditemukan, dan mengirim POST JSON untuk membuat data baru.",
+  "difficulty": "basic",
+  "topicTags": ["HTTP Dasar", "GET & POST", "Status Code"],
+  "workspaceType": "http-client",
+  "evaluatorType": "eval-http-flow",
+  "executionPlane": "server",
+  "editableFiles": [],
+  "graderConfig": {
+    "httpPreset": {
+      "defaultMethod": "GET",
+      "defaultPath": "/books",
+      "defaultBody": "{\n  \"title\": \"Belajar HTTP Dasar\",\n  \"author\": \"Rani Putri\"\n}",
+      "suggestedEndpoints": [
+        "GET /books",
+        "GET /books/999",
+        "POST /books"
+      ]
+    }
+  },
+  "maxScore": 100,
+  "orderIndex": 1
+}

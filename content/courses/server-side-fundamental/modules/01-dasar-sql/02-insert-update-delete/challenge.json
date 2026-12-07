@@ -1,0 +1,13 @@
+{
+  "slug": "02-insert-update-delete",
+  "title": "Menambah, Mengubah, & Menghapus Data",
+  "summary": "Melatih INSERT, UPDATE, dan DELETE yang aman dengan klausa WHERE agar data lain tidak ikut berubah.",
+  "difficulty": "basic",
+  "topicTags": ["DML", "INSERT & UPDATE", "Keamanan WHERE"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 2
+}

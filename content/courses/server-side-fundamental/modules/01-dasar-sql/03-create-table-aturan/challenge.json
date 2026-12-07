@@ -1,0 +1,13 @@
+{
+  "slug": "03-create-table-aturan",
+  "title": "Merancang Tabel & Aturan Data",
+  "summary": "Membuat tabel dengan PRIMARY KEY, NOT NULL, UNIQUE, CHECK, dan FOREIGN KEY.",
+  "difficulty": "basic",
+  "topicTags": ["DDL & Schema", "Constraints", "FOREIGN KEY"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 3
+}

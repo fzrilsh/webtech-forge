@@ -1,0 +1,16 @@
+{
+  "slug": "02-validasi-crud-eloquent",
+  "title": "Validasi 422 & Simpan Data Eloquent",
+  "summary": "Membuat endpoint POST dan PUT dengan validasi input baku 422 dan penyimpanan Eloquent.",
+  "difficulty": "basic",
+  "topicTags": ["Validasi Laravel", "Eloquent CRUD"],
+  "workspaceType": "multi-file-ide",
+  "evaluatorType": "eval-laravel-pest",
+  "executionPlane": "server",
+  "editableFiles": [
+    "routes/api.php",
+    "app/Http/Controllers/BookController.php"
+  ],
+  "maxScore": 100,
+  "orderIndex": 2
+}

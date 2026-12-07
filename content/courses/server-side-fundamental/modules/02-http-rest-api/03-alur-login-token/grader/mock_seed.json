@@ -1,0 +1,14 @@
+{
+  "resourceName": "notes",
+  "requireAuth": true,
+  "protectedPaths": ["/notes", "/auth/me"],
+  "requiredFields": ["title"],
+  "nextId": 3,
+  "users": [
+    { "name": "Siswa Latihan", "email": "siswa@sekolah.id", "password": "rahasia123" }
+  ],
+  "items": [
+    { "id": 1, "title": "Catatan Belajar HTTP" },
+    { "id": 2, "title": "Persiapan Modul Laravel" }
+  ]
+}

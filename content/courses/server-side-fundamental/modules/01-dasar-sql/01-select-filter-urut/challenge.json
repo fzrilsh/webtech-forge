@@ -1,0 +1,13 @@
+{
+  "slug": "01-select-filter-urut",
+  "title": "Membaca & Menyaring Daftar Buku",
+  "summary": "Mengambil kolom tertentu, menyaring baris dengan WHERE, dan mengurutkan hasil dengan ORDER BY.",
+  "difficulty": "basic",
+  "topicTags": ["SQL Dasar", "SELECT & WHERE", "ORDER BY"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 1
+}

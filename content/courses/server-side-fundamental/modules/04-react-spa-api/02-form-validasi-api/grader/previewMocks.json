@@ -1,0 +1,14 @@
+{
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/books",
+      "status": 201,
+      "validateFields": ["title", "author"],
+      "body": {
+        "status": "success",
+        "data": { "book": { "id": 10, "title": "Contoh", "author": "Siswa" } }
+      }
+    }
+  ]
+}

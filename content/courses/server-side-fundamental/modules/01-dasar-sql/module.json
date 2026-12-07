@@ -1,0 +1,7 @@
+{
+  "slug": "01-dasar-sql",
+  "title": "Dasar Database & SQL (MySQL)",
+  "description": "Memahami cara menyimpan, menyaring, mengubah, merancang relasi tabel, dan merangkum data menggunakan SQL.",
+  "companionSandbox": "mysql_phpmyadmin",
+  "orderIndex": 1
+}

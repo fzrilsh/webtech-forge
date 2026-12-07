@@ -1,0 +1,13 @@
+{
+  "slug": "02-form-validasi-api",
+  "title": "Form Input & Menampilkan Error Validasi 422",
+  "summary": "Mengirim form POST ke API dan menampilkan pesan error validasi 422 per kolom secara ramah pengguna.",
+  "difficulty": "basic",
+  "topicTags": ["Form & Validasi 422", "Fetch Data & State"],
+  "workspaceType": "sandpack-react",
+  "evaluatorType": "eval-react-vitest",
+  "executionPlane": "server",
+  "editableFiles": ["src/App.jsx"],
+  "maxScore": 100,
+  "orderIndex": 2
+}

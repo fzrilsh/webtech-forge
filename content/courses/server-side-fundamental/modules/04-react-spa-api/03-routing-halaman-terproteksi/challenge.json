@@ -1,0 +1,13 @@
+{
+  "slug": "03-routing-halaman-terproteksi",
+  "title": "Navigasi Route & Halaman Terproteksi",
+  "summary": "Mengatur react-router-dom untuk /, /login, dan /dashboard dengan proteksi token localStorage.",
+  "difficulty": "intermediate",
+  "topicTags": ["React Router & Guard", "Komponen React"],
+  "workspaceType": "sandpack-react",
+  "evaluatorType": "eval-react-vitest",
+  "executionPlane": "server",
+  "editableFiles": ["src/App.jsx"],
+  "maxScore": 100,
+  "orderIndex": 3
+}

@@ -1,0 +1,13 @@
+{
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/purchases",
+      "status": 201,
+      "body": {
+        "status": "success",
+        "data": { "purchase": { "reference_code": "PUR-0042" } }
+      }
+    }
+  ]
+}

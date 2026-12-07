@@ -1,0 +1,30 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Go build artifacts
+backend/bin/
+backend/server
+*.exe
+*.test
+*.out
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Worker local caches
+workers/eval-laravel/laravel-base/vendor/
+workers/eval-laravel/runner/bin/
+workers/eval-react/react-base/node_modules/
+workers/eval-react/runner/bin/
+tmp/

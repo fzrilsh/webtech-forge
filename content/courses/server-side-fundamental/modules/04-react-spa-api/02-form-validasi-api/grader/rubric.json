@@ -1,0 +1,23 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_error_422",
+      "title": "Menampilkan pesan error validasi 422 dari API pada tiap kolom",
+      "topicTag": "Form & Validasi 422",
+      "testMatch": "displays 422 field errors returned by the API",
+      "weight": 55,
+      "passFeedback": "Error validasi 422 tampil rapi pada kolom title dan author.",
+      "failFeedback": "Saat axios/fetch menerima status 422, simpan err.response.data.errors ke state errors."
+    },
+    {
+      "id": "c2_submit_201",
+      "title": "Mengirim form valid dan menampilkan pesan sukses",
+      "topicTag": "Fetch Data & State",
+      "testMatch": "submits valid data and shows success message",
+      "weight": 45,
+      "passFeedback": "Pengiriman form berhasil dan pesan sukses tampil.",
+      "failFeedback": "Saat POST /api/books berhasil (201), tampilkan pesan sukses di data-testid=\"success-message\"."
+    }
+  ]
+}

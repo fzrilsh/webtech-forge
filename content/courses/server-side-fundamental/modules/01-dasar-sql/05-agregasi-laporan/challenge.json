@@ -1,0 +1,14 @@
+{
+  "slug": "05-agregasi-laporan",
+  "title": "Merangkum Laporan dengan GROUP BY & HAVING",
+  "summary": "Menghitung total transaksi dan pendapatan per kategori menggunakan SUM, COUNT, GROUP BY, dan HAVING.",
+  "difficulty": "intermediate",
+  "topicTags": ["Agregasi & GROUP BY", "HAVING"],
+  "workspaceType": "sql-ide",
+  "evaluatorType": "eval-mysql",
+  "executionPlane": "server",
+  "requiresSandbox": "mysql_phpmyadmin",
+  "editableFiles": ["main.sql"],
+  "maxScore": 100,
+  "orderIndex": 5
+}

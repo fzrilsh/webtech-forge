@@ -1,0 +1,23 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_redirect_login",
+      "title": "Mengalihkan /dashboard ke /login bila belum ada token",
+      "topicTag": "React Router & Guard",
+      "testMatch": "redirects unauthenticated user from /dashboard to /login",
+      "weight": 50,
+      "passFeedback": "ProtectedRoute berhasil mengalihkan pengguna tanpa token ke /login.",
+      "failFeedback": "Pastikan ProtectedRoute mengembalikan <Navigate to=\"/login\" replace /> saat auth_token belum ada."
+    },
+    {
+      "id": "c2_login_access",
+      "title": "Menyimpan auth_token saat login dan membuka /dashboard",
+      "topicTag": "React Router & Guard",
+      "testMatch": "allows authenticated user to access /dashboard after login",
+      "weight": 50,
+      "passFeedback": "Proses login menyimpan token dan mengarahkan ke /dashboard.",
+      "failFeedback": "Simpan localStorage.setItem('auth_token', 'demo-token') dan panggil navigate('/dashboard') saat klik tombol login."
+    }
+  ]
+}

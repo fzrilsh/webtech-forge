@@ -1,0 +1,23 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_nested_resource",
+      "title": "Menampilkan daftar pesanan dengan relasi member & book sesuai OrderResource",
+      "topicTag": "JsonResource",
+      "testMatch": "returns nested order json using OrderResource",
+      "weight": 60,
+      "passFeedback": "Struktur nested JSON pada OrderResource sudah sesuai spesifikasi.",
+      "failFeedback": "Periksa pemetaan field di OrderResource (id, order_code, quantity, total_price, member{id,name}, book{id,title})."
+    },
+    {
+      "id": "c2_clean_fields",
+      "title": "Menyaring field sensitif (tidak membocorkan email anggota)",
+      "topicTag": "Relasi Eloquent",
+      "testMatch": "omits sensitive or unrelated extra fields",
+      "weight": 40,
+      "passFeedback": "OrderResource hanya mengekspos kolom yang dibutuhkan dengan rapi.",
+      "failFeedback": "Pastikan field member hanya berisi id dan name tanpa email."
+    }
+  ]
+}

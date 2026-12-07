@@ -1,0 +1,23 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_total_and_order",
+      "title": "Menghitung total berformat Rupiah dan menampilkan kode referensi saat sukses (201)",
+      "topicTag": "Format & Utilitas",
+      "testMatch": "updates formatted total automatically and displays reference code",
+      "weight": 55,
+      "passFeedback": "Perhitungan total, format Rupiah, dan kode referensi pemesanan tampil tepat.",
+      "failFeedback": "Periksa pemanggilan POST /api/purchases dan tampilkan reference_code di data-testid=\"order-success\"."
+    },
+    {
+      "id": "c2_conflict_409",
+      "title": "Menangani error stok tidak cukup (409) dan menampilkannya ke pengguna",
+      "topicTag": "Integrasi Transaksi",
+      "testMatch": "displays 409 conflict error message",
+      "weight": 45,
+      "passFeedback": "Pesan error 409 dari server tampil jelas bagi pengguna.",
+      "failFeedback": "Saat menerima status 409, ambil err.response.data.message dan tampilkan di data-testid=\"order-error\"."
+    }
+  ]
+}

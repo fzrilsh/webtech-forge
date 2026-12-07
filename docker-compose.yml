@@ -1,0 +1,195 @@
+services:
+  gateway:
+    build:
+      context: ./docker/caddy
+    restart: unless-stopped
+    ports:
+      - "${APP_BIND_HOST:-127.0.0.1}:${APP_PORT:-8080}:80"
+    networks:
+      - app_net
+    depends_on:
+      core-api:
+        condition: service_healthy
+      phpmyadmin:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  core-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.core
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      WEB_DIST_DIR: "/app/web"
+      CONTENT_DIR: "/app/content"
+      CORE_DB_URL: "postgres://${POSTGRES_USER:-webtech}:${POSTGRES_PASSWORD:-webtechpass}@core-db:5432/${POSTGRES_DB:-webtech_forge}?sslmode=disable"
+      REDIS_URL: "redis://redis:6379/0"
+      SANDBOX_MYSQL_HOST: "sandbox-mysql"
+      SANDBOX_MYSQL_PORT: "3306"
+      SANDBOX_MYSQL_ADMIN_USER: "root"
+      SANDBOX_MYSQL_ADMIN_PASS: "${MYSQL_ROOT_PASSWORD:-mysqlrootpass}"
+      APP_ENCRYPTION_KEY: "${APP_ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}"
+      INTERNAL_API_SECRET: "${INTERNAL_API_SECRET:-dev-internal-secret}"
+      APP_SECURE_COOKIE: "${APP_SECURE_COOKIE:-false}"
+      ADMIN_NAME: "${ADMIN_NAME:-Pembimbing LKS}"
+      ADMIN_EMAIL: "${ADMIN_EMAIL:-mentor@webtech.local}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-ChangeMe123!}"
+      INITIAL_INVITE_CODE: "${INITIAL_INVITE_CODE:-WEBTECH2026}"
+      INITIAL_INVITE_LABEL: "${INITIAL_INVITE_LABEL:-Angkatan Perdana 2026}"
+      SQL_WORKER_CONCURRENCY: "${SQL_WORKER_CONCURRENCY:-4}"
+    networks:
+      - app_net
+      - eval_isolated
+    depends_on:
+      core-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      sandbox-mysql:
+        condition: service_healthy
+
+  core-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-webtech}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-webtechpass}"
+      POSTGRES_DB: "${POSTGRES_DB:-webtech_forge}"
+    volumes:
+      - core_db_data:/var/lib/postgresql/data
+    networks:
+      - app_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-webtech} -d ${POSTGRES_DB:-webtech_forge}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command:
+      - "redis-server"
+      - "--appendonly"
+      - "yes"
+      - "--maxmemory"
+      - "256mb"
+      - "--maxmemory-policy"
+      - "noeviction"
+    volumes:
+      - redis_data:/data
+    networks:
+      - app_net
+      - eval_isolated
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  sandbox-mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-mysqlrootpass}"
+    command:
+      - "--local-infile=0"
+      - "--secure-file-priv=/var/lib/mysql-files"
+      - "--max-connections=100"
+      - "--max-user-connections=15"
+      - "--innodb-buffer-pool-size=256M"
+      - "--character-set-server=utf8mb4"
+      - "--collation-server=utf8mb4_unicode_ci"
+    volumes:
+      - sandbox_mysql_data:/var/lib/mysql
+    networks:
+      - app_net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-mysqlrootpass}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+
+  phpmyadmin:
+    build:
+      context: ./docker/phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: "sandbox-mysql"
+      PMA_PORT: "3306"
+      PMA_ABSOLUTE_URI: "/pma/"
+      INTERNAL_API_SECRET: "${INTERNAL_API_SECRET:-dev-internal-secret}"
+      CORE_API_INTERNAL_URL: "http://core-api:8080"
+    networks:
+      - app_net
+    depends_on:
+      sandbox-mysql:
+        condition: service_healthy
+
+  eval-laravel:
+    build:
+      context: .
+      dockerfile: workers/eval-laravel/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /dev/shm:rw,noexec,nosuid,size=256m
+      - /tmp:rw,noexec,nosuid,size=64m
+    environment:
+      REDIS_URL: "redis://redis:6379/0"
+      CONTENT_DIR: "/app/content"
+      WORKER_CONCURRENCY: "2"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 512M
+          pids: 64
+    networks:
+      - eval_isolated
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  eval-react:
+    build:
+      context: .
+      dockerfile: workers/eval-react/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /dev/shm:rw,noexec,nosuid,size=256m
+      - /tmp:rw,noexec,nosuid,size=64m
+    environment:
+      REDIS_URL: "redis://redis:6379/0"
+      CONTENT_DIR: "/app/content"
+      WORKER_CONCURRENCY: "2"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 512M
+          pids: 64
+    networks:
+      - eval_isolated
+    depends_on:
+      redis:
+        condition: service_healthy
+
+networks:
+  app_net:
+    driver: bridge
+  eval_isolated:
+    driver: bridge
+    internal: true
+
+volumes:
+  core_db_data:
+  redis_data:
+  sandbox_mysql_data:

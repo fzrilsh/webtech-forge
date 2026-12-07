@@ -1,0 +1,57 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_structure",
+      "title": "Struktur kolom, tipe data, dan PRIMARY KEY tabel products",
+      "topicTag": "DDL & Schema",
+      "type": "ddl_schema",
+      "weight": 35,
+      "table": "products",
+      "expectedColumns": [
+        { "name": "id", "typePrefix": "int", "nullable": false, "key": "PRI" },
+        { "name": "category_id", "typePrefix": "int", "nullable": false },
+        { "name": "sku", "typePrefix": "varchar", "nullable": false, "key": "UNI" },
+        { "name": "name", "typePrefix": "varchar", "nullable": false },
+        { "name": "price", "typePrefix": "int", "nullable": false }
+      ],
+      "passFeedback": "Struktur kolom dan aturan NOT NULL / UNIQUE / PRIMARY KEY tabel products sudah benar.",
+      "failFeedback": "Periksa kembali nama kolom, tipe data, NOT NULL, PRIMARY KEY, atau UNIQUE pada kolom sku."
+    },
+    {
+      "id": "c2_fk_cascade",
+      "title": "Relasi FOREIGN KEY category_id ke categories(id) dengan ON DELETE CASCADE",
+      "topicTag": "FOREIGN KEY",
+      "type": "ddl_schema",
+      "weight": 35,
+      "table": "products",
+      "expectedForeignKeys": [
+        {
+          "column": "category_id",
+          "refTable": "categories",
+          "refColumn": "id",
+          "deleteRule": "CASCADE"
+        }
+      ],
+      "passFeedback": "Relasi FOREIGN KEY dan aturan ON DELETE CASCADE terverifikasi aktif.",
+      "failFeedback": "Pastikan ada FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE."
+    },
+    {
+      "id": "c3_behavior_check",
+      "title": "Validasi perilaku: menolak harga <= 0 dan menolak SKU ganda",
+      "topicTag": "Constraints",
+      "type": "ddl_behavior",
+      "weight": 30,
+      "validStatements": [
+        "INSERT INTO products (category_id, sku, name, price) VALUES (1, 'SKU-001', 'Buku Catatan', 15000)"
+      ],
+      "invalidStatements": [
+        "INSERT INTO products (category_id, sku, name, price) VALUES (1, 'SKU-002', 'Barang Gratis', 0)",
+        "INSERT INTO products (category_id, sku, name, price) VALUES (1, 'SKU-001', 'SKU Kembar', 12000)",
+        "INSERT INTO products (category_id, sku, name, price) VALUES (999, 'SKU-003', 'Kategori Asal', 10000)"
+      ],
+      "passFeedback": "Tabel menerima data valid serta otomatis menolak harga <= 0, SKU kembar, dan kategori palsu.",
+      "failFeedback": "Data ilegal (harga 0, SKU ganda, atau category_id tidak ada) masih bisa masuk. Pastikan CHECK (price > 0), UNIQUE, dan FOREIGN KEY aktif."
+    }
+  ]
+}

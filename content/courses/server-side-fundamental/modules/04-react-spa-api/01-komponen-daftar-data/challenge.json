@@ -1,0 +1,13 @@
+{
+  "slug": "01-komponen-daftar-data",
+  "title": "Menampilkan Daftar Data dari API & Menjaga data-testid",
+  "summary": "Mengambil daftar buku via Axios/Fetch, menampilkan loading state, dan menjaga atribut data-testid.",
+  "difficulty": "basic",
+  "topicTags": ["Komponen React", "Fetch Data & State"],
+  "workspaceType": "sandpack-react",
+  "evaluatorType": "eval-react-vitest",
+  "executionPlane": "server",
+  "editableFiles": ["src/App.jsx"],
+  "maxScore": 100,
+  "orderIndex": 1
+}

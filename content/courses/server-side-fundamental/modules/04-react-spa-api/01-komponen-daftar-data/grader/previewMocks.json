@@ -1,0 +1,18 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/books",
+      "status": 200,
+      "body": {
+        "status": "success",
+        "data": {
+          "books": [
+            { "id": 1, "title": "Dasar Web Modern", "author": "Andi", "stock": 5 },
+            { "id": 2, "title": "Belajar SQL Praktis", "author": "Siti", "stock": 12 }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_loading_and_list",
+      "title": "Menampilkan loading-state lalu merender book-list & book-item dari API",
+      "topicTag": "Fetch Data & State",
+      "testMatch": "shows loading state initially and renders books",
+      "weight": 65,
+      "passFeedback": "Loading state dan daftar buku dari API tampil lengkap dengan data-testid yang benar.",
+      "failFeedback": "Pastikan data-testid=\"loading-state\", \"book-list\", dan \"book-item\" dipakai sesuai template."
+    },
+    {
+      "id": "c2_empty_state",
+      "title": "Menampilkan empty-state saat daftar buku dari API kosong",
+      "topicTag": "Komponen React",
+      "testMatch": "renders empty state when api returns no books",
+      "weight": 35,
+      "passFeedback": "Kondisi data kosong (empty-state) ditangani dengan baik.",
+      "failFeedback": "Saat array books kosong, tampilkan elemen dengan data-testid=\"empty-state\"."
+    }
+  ]
+}
