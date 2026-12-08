@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Plus } from 'lucide-react';
+import { ArrowRight, Plus, Trash2 } from 'lucide-react';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { apiRequest, ApiError } from '../lib/api';
 import { useAuth } from '../lib/authContext';
 import type { AnalyticsResponse } from '../types/api';
@@ -9,6 +10,7 @@ interface MentorStudent {
   id: string;
   name: string;
   email: string;
+  isActive: boolean;
   completed: number;
   totalChallenges: number;
   avgScore: number;
@@ -28,7 +30,6 @@ export function AnalyticsPage() {
   const { user } = useAuth();
   const isMentor = user?.role === 'mentor' || user?.role === 'admin';
 
-  const [activeTab, setActiveTab] = useState<'me' | 'mentor'>('me');
   const [data, setData] = useState<AnalyticsResponse | null>(null);
   const [students, setStudents] = useState<MentorStudent[]>([]);
   const [inviteCodes, setInviteCodes] = useState<InviteCodeItem[]>([]);
@@ -38,6 +39,9 @@ export function AnalyticsPage() {
   const [newLabel, setNewLabel] = useState('');
   const [newMaxUses, setNewMaxUses] = useState('0');
   const [inviteErr, setInviteErr] = useState('');
+  const [studentErr, setStudentErr] = useState('');
+  const [studentBusyId, setStudentBusyId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<MentorStudent | null>(null);
 
   const loadPersonal = async () => {
     try {
@@ -59,13 +63,16 @@ export function AnalyticsPage() {
       setInviteCodes(iRes.inviteCodes);
     } catch {
       // ignore
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    void loadPersonal();
     if (isMentor) {
       void loadMentorData();
+    } else {
+      void loadPersonal();
     }
   }, [isMentor]);
 
@@ -98,69 +105,62 @@ export function AnalyticsPage() {
     await loadMentorData();
   };
 
-  if (loading || !data) {
+  const handleToggleStudentStatus = async (st: MentorStudent) => {
+    setStudentErr('');
+    setStudentBusyId(st.id);
+    try {
+      await apiRequest(`/api/admin/students/${st.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ isActive: !st.isActive }),
+      });
+      await loadMentorData();
+    } catch (err) {
+      setStudentErr(err instanceof ApiError ? err.message : 'Gagal memperbarui status akun.');
+    } finally {
+      setStudentBusyId(null);
+    }
+  };
+
+  const handleConfirmDeleteStudent = async () => {
+    if (!deleteTarget) return;
+    const target = deleteTarget;
+    setDeleteTarget(null);
+    setStudentErr('');
+    setStudentBusyId(target.id);
+    try {
+      await apiRequest(`/api/admin/students/${target.id}`, {
+        method: 'DELETE',
+      });
+      await loadMentorData();
+    } catch (err) {
+      setStudentErr(err instanceof ApiError ? err.message : 'Gagal menghapus akun siswa.');
+    } finally {
+      setStudentBusyId(null);
+    }
+  };
+
+  if (loading || (!isMentor && !data)) {
     return (
       <main style={{ maxWidth: 1020, margin: '0 auto', padding: '36px 24px', color: 'var(--text-secondary)' }}>
-        Memuat analitik belajar Anda...
+        {isMentor ? 'Memuat rekap siswa dan kelas...' : 'Memuat analitik belajar Anda...'}
       </main>
     );
   }
 
   return (
     <main style={{ maxWidth: 1020, margin: '0 auto', padding: '32px 24px 64px' }}>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'flex-end',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: 16,
-          marginBottom: 24,
-        }}
-      >
-        <div>
-          <h1 style={{ margin: '0 0 6px', fontSize: 22, fontWeight: 650 }}>Analitik Belajar Anda</h1>
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--text-secondary)' }}>
-            Ringkasan pencapaian, pemahaman tiap topik, dan bagian yang perlu Anda latih kembali.
-          </p>
-        </div>
-
-        {isMentor && (
-          <div style={{ display: 'flex', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
-            <button
-              type="button"
-              onClick={() => setActiveTab('me')}
-              style={{
-                padding: '7px 14px',
-                border: 'none',
-                backgroundColor: activeTab === 'me' ? 'var(--bg-elevated)' : 'var(--bg-panel)',
-                color: activeTab === 'me' ? 'var(--text-primary)' : 'var(--text-secondary)',
-                fontSize: 13,
-                fontWeight: 550,
-              }}
-            >
-              Analitik Saya
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('mentor')}
-              style={{
-                padding: '7px 14px',
-                border: 'none',
-                borderLeft: '1px solid var(--border-subtle)',
-                backgroundColor: activeTab === 'mentor' ? 'var(--bg-elevated)' : 'var(--bg-panel)',
-                color: activeTab === 'mentor' ? 'var(--text-primary)' : 'var(--text-secondary)',
-                fontSize: 13,
-                fontWeight: 550,
-              }}
-            >
-              Rekap Siswa & Kode Undangan
-            </button>
-          </div>
-        )}
+      <div style={{ marginBottom: 24 }}>
+        <h1 style={{ margin: '0 0 6px', fontSize: 22, fontWeight: 650 }}>
+          {isMentor ? 'Rekap Siswa & Manajemen Kelas' : 'Analitik Belajar Anda'}
+        </h1>
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--text-secondary)' }}>
+          {isMentor
+            ? 'Pantau progres seluruh siswa, kelola status akun, dan atur kode undangan kelas.'
+            : 'Ringkasan pencapaian, pemahaman tiap topik, dan bagian yang perlu Anda latih kembali.'}
+        </p>
       </div>
 
-      {activeTab === 'me' ? (
+      {!isMentor && data ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           {/* 4 Key Figures */}
           <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 14 }}>
@@ -401,7 +401,8 @@ export function AnalyticsPage() {
               overflowX: 'auto',
             }}
           >
-            <h2 style={{ margin: '0 0 14px', fontSize: 16, fontWeight: 650 }}>Rekap Progres Siswa</h2>
+            <h2 style={{ margin: '0 0 14px', fontSize: 16, fontWeight: 650 }}>Rekap Progres & Akun Siswa</h2>
+            {studentErr && <p className="field-error" style={{ margin: '0 0 12px' }}>{studentErr}</p>}
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border-strong)', color: 'var(--text-secondary)' }}>
@@ -410,21 +411,60 @@ export function AnalyticsPage() {
                   <th style={{ textAlign: 'left', padding: '8px 10px' }}>Selesai</th>
                   <th style={{ textAlign: 'left', padding: '8px 10px' }}>Rata-rata Skor</th>
                   <th style={{ textAlign: 'left', padding: '8px 10px' }}>Total Percobaan</th>
+                  <th style={{ textAlign: 'left', padding: '8px 10px' }}>Status</th>
+                  <th style={{ textAlign: 'right', padding: '8px 10px' }}>Aksi</th>
                 </tr>
               </thead>
               <tbody>
-                {students.map((st) => (
-                  <tr key={st.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td style={{ padding: '10px' }}>{st.name}</td>
-                    <td style={{ padding: '10px', color: 'var(--text-secondary)' }}>{st.email}</td>
-                    <td style={{ padding: '10px' }}>{st.completed} / {st.totalChallenges}</td>
-                    <td style={{ padding: '10px', fontWeight: 600 }}>{st.avgScore}</td>
-                    <td style={{ padding: '10px', color: 'var(--text-secondary)' }}>{st.totalAttempts}</td>
-                  </tr>
-                ))}
+                {students.map((st) => {
+                  const busy = studentBusyId === st.id;
+                  return (
+                    <tr key={st.id} style={{ borderBottom: '1px solid var(--border-subtle)', opacity: st.isActive ? 1 : 0.72 }}>
+                      <td style={{ padding: '10px' }}>{st.name}</td>
+                      <td style={{ padding: '10px', color: 'var(--text-secondary)' }}>{st.email}</td>
+                      <td style={{ padding: '10px' }}>{st.completed} / {st.totalChallenges}</td>
+                      <td style={{ padding: '10px', fontWeight: 600 }}>{st.avgScore}</td>
+                      <td style={{ padding: '10px', color: 'var(--text-secondary)' }}>{st.totalAttempts}</td>
+                      <td
+                        style={{
+                          padding: '10px',
+                          fontWeight: 550,
+                          color: st.isActive ? 'var(--status-pass)' : 'var(--text-muted)',
+                        }}
+                      >
+                        {st.isActive ? 'Aktif' : 'Nonaktif'}
+                      </td>
+                      <td style={{ padding: '10px', textAlign: 'right' }}>
+                        <div style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            disabled={busy}
+                            style={{ padding: '5px 10px', fontSize: 12.5 }}
+                            onClick={() => void handleToggleStudentStatus(st)}
+                          >
+                            {st.isActive ? 'Nonaktifkan' : 'Aktifkan'}
+                          </button>
+                          {!st.isActive && (
+                            <button
+                              type="button"
+                              className="btn btn-danger"
+                              disabled={busy}
+                              style={{ padding: '5px 10px', fontSize: 12.5 }}
+                              onClick={() => setDeleteTarget(st)}
+                            >
+                              <Trash2 size={13} />
+                              <span>Hapus</span>
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
                 {students.length === 0 && (
                   <tr>
-                    <td colSpan={5} style={{ padding: '14px 10px', color: 'var(--text-muted)' }}>
+                    <td colSpan={7} style={{ padding: '14px 10px', color: 'var(--text-muted)' }}>
                       Belum ada siswa yang terdaftar.
                     </td>
                   </tr>
@@ -517,6 +557,20 @@ export function AnalyticsPage() {
           </section>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Hapus Akun Siswa Permanen?"
+        message={
+          deleteTarget
+            ? `Akun "${deleteTarget.name}" (${deleteTarget.email}), riwayat percobaan, dan database latihan MySQL pribadinya akan dihapus permanen.`
+            : ''
+        }
+        confirmLabel="Hapus Permanen"
+        destructive
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => void handleConfirmDeleteStudent()}
+      />
     </main>
   );
 }

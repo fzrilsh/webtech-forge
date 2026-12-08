@@ -1,0 +1,41 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_render_draggable",
+      "title": "Mengambil daftar section dari API dan menampilkannya dengan draggable=true",
+      "topicTag": "Drag & Drop",
+      "testMatch": "loads and renders draggable section items in order",
+      "weight": 25,
+      "passFeedback": "Daftar section berhasil dimuat dari GET /api/sections dan siap di-drag.",
+      "failFeedback": "Ambil GET /api/sections lalu render <li data-testid=\"section-item\" draggable={true}>."
+    },
+    {
+      "id": "c2_dragover_prevent",
+      "title": "Memanggil e.preventDefault() pada event onDragOver",
+      "topicTag": "Drag & Drop",
+      "testMatch": "calls preventDefault on dragOver so drop targets are enabled",
+      "weight": 25,
+      "passFeedback": "Target drop aktif karena e.preventDefault() dipanggil pada onDragOver.",
+      "failFeedback": "Pasang onDragOver={(e) => e.preventDefault()} pada tiap elemen section-item."
+    },
+    {
+      "id": "c3_drag_down",
+      "title": "Menggeser posisi dari atas ke bawah secara akurat lewat drag and drop",
+      "topicTag": "Drag & Drop",
+      "testMatch": "drags first section down onto last section and updates DOM order",
+      "weight": 25,
+      "passFeedback": "Perhitungan posisi saat drag dari atas ke bawah akurat.",
+      "failFeedback": "Pada onDrop, hapus item sumber dengan splice lalu sisipkan di indeks target."
+    },
+    {
+      "id": "c4_drag_up_sync_api",
+      "title": "Menggeser dari bawah ke atas, mengirim PUT /api/sections/reorder, dan tampilkan status",
+      "topicTag": "State & Sinkronisasi API",
+      "testMatch": "drags last section up onto first section and persists order to API",
+      "weight": 25,
+      "passFeedback": "Drag dari bawah ke atas dan sinkronisasi section_ids ke PUT /api/sections/reorder berhasil.",
+      "failFeedback": "Kirim { section_ids } terbaru ke PUT /api/sections/reorder dan tampilkan <p data-testid=\"save-status\">."
+    }
+  ]
+}

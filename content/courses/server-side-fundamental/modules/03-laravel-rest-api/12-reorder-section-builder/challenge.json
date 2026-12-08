@@ -1,0 +1,16 @@
+{
+  "slug": "12-reorder-section-builder",
+  "title": "Mengubah Urutan Section Webpage Builder (Reorder & Swap)",
+  "summary": "Mengelola kolom sort_order pada database melalui endpoint bulk reorder (array ID terurut) maupun geser naik/turun (swap) di controller Laravel.",
+  "difficulty": "intermediate",
+  "topicTags": ["Logika Bisnis Controller", "Pengurutan & Transaksi"],
+  "workspaceType": "multi-file-ide",
+  "evaluatorType": "eval-laravel-pest",
+  "executionPlane": "server",
+  "editableFiles": [
+    "routes/api.php",
+    "app/Http/Controllers/SectionController.php"
+  ],
+  "maxScore": 100,
+  "orderIndex": 12
+}

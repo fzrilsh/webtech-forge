@@ -1,0 +1,13 @@
+{
+  "slug": "06-drag-drop-section-order",
+  "title": "Drag & Drop Urutan Section Webpage Builder",
+  "summary": "Mengimplementasikan HTML5 Drag and Drop (onDragStart, onDragOver, onDrop) untuk menyusun ulang daftar section lalu menyimpannya ke API.",
+  "difficulty": "intermediate",
+  "topicTags": ["Drag & Drop", "State & Sinkronisasi API"],
+  "workspaceType": "sandpack-react",
+  "evaluatorType": "eval-react-vitest",
+  "executionPlane": "server",
+  "editableFiles": ["src/App.jsx"],
+  "maxScore": 100,
+  "orderIndex": 6
+}

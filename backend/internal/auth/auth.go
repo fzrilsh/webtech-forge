@@ -192,10 +192,10 @@ func (s *Service) HandleRegister(w http.ResponseWriter, r *http.Request) {
 
 	var user models.User
 	err = tx.QueryRow(ctx, `
-		INSERT INTO users (name, email, password_hash, role)
-		VALUES ($1, $2, $3, 'student')
-		RETURNING id, name, email, role, created_at
-	`, req.Name, req.Email, string(hash)).Scan(&user.ID, &user.Name, &user.Email, &user.Role, &user.CreatedAt)
+		INSERT INTO users (name, email, password_hash, role, is_active)
+		VALUES ($1, $2, $3, 'student', TRUE)
+		RETURNING id, name, email, role, is_active, created_at
+	`, req.Name, req.Email, string(hash)).Scan(&user.ID, &user.Name, &user.Email, &user.Role, &user.IsActive, &user.CreatedAt)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Gagal membuat akun baru.")
 		return
@@ -245,10 +245,10 @@ func (s *Service) HandleLogin(w http.ResponseWriter, r *http.Request) {
 	var user models.User
 	var passHash string
 	err := s.db.QueryRow(r.Context(), `
-		SELECT id, name, email, role, password_hash, created_at
+		SELECT id, name, email, role, is_active, password_hash, created_at
 		FROM users
 		WHERE email = $1
-	`, req.Email).Scan(&user.ID, &user.Name, &user.Email, &user.Role, &passHash, &user.CreatedAt)
+	`, req.Email).Scan(&user.ID, &user.Name, &user.Email, &user.Role, &user.IsActive, &passHash, &user.CreatedAt)
 	if err != nil {
 		httputil.Error(w, http.StatusUnauthorized, "Email atau kata sandi belum tepat.")
 		return
@@ -256,6 +256,11 @@ func (s *Service) HandleLogin(w http.ResponseWriter, r *http.Request) {
 
 	if err := bcrypt.CompareHashAndPassword([]byte(passHash), []byte(req.Password)); err != nil {
 		httputil.Error(w, http.StatusUnauthorized, "Email atau kata sandi belum tepat.")
+		return
+	}
+
+	if !user.IsActive {
+		httputil.Error(w, http.StatusForbidden, "Akun Anda sedang dinonaktifkan. Hubungi pembimbing.")
 		return
 	}
 
@@ -335,11 +340,11 @@ func (s *Service) resolveSession(ctx context.Context, rawToken string) (*models.
 	var user models.User
 
 	err := s.db.QueryRow(ctx, `
-		SELECT u.id, u.name, u.email, u.role, u.created_at
+		SELECT u.id, u.name, u.email, u.role, u.is_active, u.created_at
 		FROM sessions s
 		JOIN users u ON u.id = s.user_id
-		WHERE s.token_hash = $1 AND s.expires_at > NOW()
-	`, tokenHash).Scan(&user.ID, &user.Name, &user.Email, &user.Role, &user.CreatedAt)
+		WHERE s.token_hash = $1 AND s.expires_at > NOW() AND u.is_active = TRUE
+	`, tokenHash).Scan(&user.ID, &user.Name, &user.Email, &user.Role, &user.IsActive, &user.CreatedAt)
 	if err != nil {
 		return nil, err
 	}

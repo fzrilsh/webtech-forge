@@ -1,0 +1,28 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/sections",
+      "status": 200,
+      "body": {
+        "status": "success",
+        "data": {
+          "sections": [
+            { "id": 1, "title": "Hero Banner", "type": "hero", "sort_order": 1 },
+            { "id": 2, "title": "Fitur Utama", "type": "features", "sort_order": 2 },
+            { "id": 3, "title": "Footer", "type": "footer", "sort_order": 3 }
+          ]
+        }
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/sections/reorder",
+      "status": 200,
+      "body": {
+        "status": "success",
+        "data": { "sections": [] }
+      }
+    }
+  ]
+}

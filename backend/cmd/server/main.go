@@ -90,7 +90,7 @@ func main() {
 		cfg.AppEncryptionKey,
 		cfg.InternalAPISecret,
 	)
-	analyticsHandler := analytics.NewHandler(pgPool)
+	analyticsHandler := analytics.NewHandler(pgPool, pmaProvider)
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
@@ -166,6 +166,8 @@ func main() {
 			priv.Group(func(mentor chi.Router) {
 				mentor.Use(authSvc.RequireRoles("mentor", "admin"))
 				mentor.Get("/mentor/analytics", analyticsHandler.HandleMentorAnalytics)
+				mentor.Patch("/admin/students/{id}", analyticsHandler.HandleToggleStudentStatus)
+				mentor.Delete("/admin/students/{id}", analyticsHandler.HandleDeleteStudent)
 				mentor.Get("/admin/invite-codes", analyticsHandler.HandleListInviteCodes)
 				mentor.Post("/admin/invite-codes", analyticsHandler.HandleCreateInviteCode)
 				mentor.Patch("/admin/invite-codes/{id}", analyticsHandler.HandleToggleInviteCode)

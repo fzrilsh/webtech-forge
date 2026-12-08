@@ -3,6 +3,7 @@ export interface User {
   name: string;
   email: string;
   role: 'student' | 'mentor' | 'admin';
+  isActive?: boolean;
   createdAt: string;
 }
 

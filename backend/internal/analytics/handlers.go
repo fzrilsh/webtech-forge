@@ -1,7 +1,9 @@
 package analytics
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"sort"
 	"strings"
@@ -11,15 +13,21 @@ import (
 	"github.com/fzrilsh/webtech-forge/backend/internal/httputil"
 	"github.com/fzrilsh/webtech-forge/backend/internal/models"
 	"github.com/go-chi/chi/v5"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type Handler struct {
-	db *pgxpool.Pool
+type SandboxDestroyer interface {
+	Destroy(ctx context.Context, userID string) error
 }
 
-func NewHandler(db *pgxpool.Pool) *Handler {
-	return &Handler{db: db}
+type Handler struct {
+	db               *pgxpool.Pool
+	sandboxDestroyer SandboxDestroyer
+}
+
+func NewHandler(db *pgxpool.Pool, sandboxDestroyer SandboxDestroyer) *Handler {
+	return &Handler{db: db, sandboxDestroyer: sandboxDestroyer}
 }
 
 func (h *Handler) HandleMyAnalytics(w http.ResponseWriter, r *http.Request) {
@@ -284,7 +292,7 @@ func (h *Handler) HandleMentorAnalytics(w http.ResponseWriter, r *http.Request) 
 			SELECT COUNT(*) AS cnt FROM challenges
 		)
 		SELECT
-			u.id, u.name, u.email, u.created_at,
+			u.id, u.name, u.email, u.is_active, u.created_at,
 			COUNT(b.challenge_id) FILTER (WHERE b.best_score >= ch.max_score) AS completed,
 			COALESCE(ROUND(AVG(b.best_score)), 0)::int AS avg_score,
 			COALESCE(SUM(b.attempts), 0)::int AS total_attempts,
@@ -294,7 +302,7 @@ func (h *Handler) HandleMentorAnalytics(w http.ResponseWriter, r *http.Request) 
 		LEFT JOIN challenges ch ON ch.id = b.challenge_id
 		WHERE u.role = 'student'
 		GROUP BY u.id
-		ORDER BY completed DESC, avg_score DESC, u.name ASC
+		ORDER BY u.is_active DESC, completed DESC, avg_score DESC, u.name ASC
 	`)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Gagal memuat rekap progres siswa.")
@@ -305,13 +313,15 @@ func (h *Handler) HandleMentorAnalytics(w http.ResponseWriter, r *http.Request) 
 	students := make([]map[string]any, 0)
 	for rows.Next() {
 		var id, name, email string
+		var isActive bool
 		var createdAt time.Time
 		var completed, avgScore, totalAttempts, totalChallenges int
-		if rows.Scan(&id, &name, &email, &createdAt, &completed, &avgScore, &totalAttempts, &totalChallenges) == nil {
+		if rows.Scan(&id, &name, &email, &isActive, &createdAt, &completed, &avgScore, &totalAttempts, &totalChallenges) == nil {
 			students = append(students, map[string]any{
 				"id":              id,
 				"name":            name,
 				"email":           email,
+				"isActive":        isActive,
 				"completed":       completed,
 				"totalChallenges": totalChallenges,
 				"avgScore":        avgScore,
@@ -420,4 +430,85 @@ func (h *Handler) HandleToggleInviteCode(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	httputil.JSON(w, http.StatusOK, map[string]any{"updated": true})
+}
+
+type toggleStudentReq struct {
+	IsActive bool `json:"isActive"`
+}
+
+func (h *Handler) HandleToggleStudentStatus(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	var req toggleStudentReq
+	if err := httputil.DecodeJSON(r, &req); err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Format request tidak valid.")
+		return
+	}
+
+	ctx := r.Context()
+	tag, err := h.db.Exec(ctx, `
+		UPDATE users
+		SET is_active = $2, updated_at = NOW()
+		WHERE id = $1 AND role = 'student'
+	`, id, req.IsActive)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, "Gagal memperbarui status akun siswa.")
+		return
+	}
+	if tag.RowsAffected() == 0 {
+		httputil.Error(w, http.StatusNotFound, "Akun siswa tidak ditemukan.")
+		return
+	}
+
+	if !req.IsActive {
+		_, _ = h.db.Exec(ctx, `DELETE FROM sessions WHERE user_id = $1`, id)
+	}
+
+	httputil.JSON(w, http.StatusOK, map[string]any{
+		"updated":  true,
+		"isActive": req.IsActive,
+	})
+}
+
+func (h *Handler) HandleDeleteStudent(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	ctx := r.Context()
+
+	var isActive bool
+	err := h.db.QueryRow(ctx, `
+		SELECT is_active
+		FROM users
+		WHERE id = $1 AND role = 'student'
+	`, id).Scan(&isActive)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			httputil.Error(w, http.StatusNotFound, "Akun siswa tidak ditemukan.")
+			return
+		}
+		httputil.Error(w, http.StatusInternalServerError, "Gagal memeriksa status akun siswa.")
+		return
+	}
+
+	if isActive {
+		httputil.Error(w, http.StatusConflict, "Nonaktifkan akun terlebih dahulu sebelum menghapus.")
+		return
+	}
+
+	if h.sandboxDestroyer != nil {
+		_ = h.sandboxDestroyer.Destroy(ctx, id)
+	}
+
+	tag, err := h.db.Exec(ctx, `
+		DELETE FROM users
+		WHERE id = $1 AND role = 'student' AND is_active = FALSE
+	`, id)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, "Gagal menghapus akun siswa.")
+		return
+	}
+	if tag.RowsAffected() == 0 {
+		httputil.Error(w, http.StatusConflict, "Akun harus dalam status nonaktif untuk dihapus.")
+		return
+	}
+
+	httputil.JSON(w, http.StatusOK, map[string]any{"deleted": true})
 }

@@ -1,0 +1,41 @@
+{
+  "maxScore": 100,
+  "criteria": [
+    {
+      "id": "c1_list_ordered",
+      "title": "Menampilkan daftar section terurut berdasarkan sort_order ascending",
+      "topicTag": "Logika Bisnis Controller",
+      "testMatch": "lists webpage sections ordered by sort_order ascending",
+      "weight": 25,
+      "passFeedback": "GET /api/sections mengembalikan seluruh section terurut rapi.",
+      "failFeedback": "Gunakan PageSection::orderBy('sort_order')->orderBy('id')->get() di index()."
+    },
+    {
+      "id": "c2_bulk_reorder",
+      "title": "Menyimpan urutan baru via PUT /api/sections/reorder di dalam transaksi DB",
+      "topicTag": "Pengurutan & Transaksi",
+      "testMatch": "reorders all sections atomically and updates sort_order in database",
+      "weight": 25,
+      "passFeedback": "Urutan seluruh section diperbarui atomik menjadi 1..N sesuai section_ids.",
+      "failFeedback": "Loop section_ids di dalam DB::transaction lalu perbarui sort_order = $index + 1."
+    },
+    {
+      "id": "c3_validate_reorder",
+      "title": "Menolak section_ids duplikat, tidak lengkap, atau ID palsu dengan status 422",
+      "topicTag": "Pengurutan & Transaksi",
+      "testMatch": "rejects duplicate, incomplete, or nonexistent section_ids with 422",
+      "weight": 25,
+      "passFeedback": "Validasi kelengkapan & keunikan section_ids menjaga integritas urutan database.",
+      "failFeedback": "Validasi distinct & exists serta pastikan count($ids) === PageSection::count()."
+    },
+    {
+      "id": "c4_move_swap",
+      "title": "Menggeser posisi naik/turun (POST /api/sections/{id}/move) dengan swap tetangga",
+      "topicTag": "Logika Bisnis Controller",
+      "testMatch": "moves a section up or down by swapping sort_order and respects boundaries",
+      "weight": 25,
+      "passFeedback": "Logika tukar sort_order (up/down) dan penjagaan batas atas/bawah berjalan tepat.",
+      "failFeedback": "Cari tetangga terdekat di arah up/down lalu tukar sort_order keduanya di dalam DB::transaction."
+    }
+  ]
+}

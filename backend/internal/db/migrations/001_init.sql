@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
     email           VARCHAR(180) NOT NULL UNIQUE,
     password_hash   TEXT NOT NULL,
     role            VARCHAR(20) NOT NULL DEFAULT 'student' CHECK (role IN ('student', 'mentor', 'admin')),
+    is_active       BOOLEAN NOT NULL DEFAULT TRUE,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -121,3 +122,5 @@ CREATE TABLE IF NOT EXISTS user_sandboxes (
 CREATE UNIQUE INDEX IF NOT EXISTS idx_unique_active_sandbox_per_user
     ON user_sandboxes (user_id, provider_type)
     WHERE status = 'active';
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
