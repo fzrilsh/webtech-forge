@@ -11,6 +11,7 @@ ensureMonacoSetup();
 
 interface CodeEditorProps {
   filePath: string;
+  modelScope?: string;
   value: string;
   readOnly?: boolean;
   theme: 'dark' | 'light';
@@ -34,6 +35,7 @@ function detectLanguage(filePath: string): string {
 
 export function CodeEditor({
   filePath,
+  modelScope,
   value,
   readOnly = false,
   theme,
@@ -42,10 +44,14 @@ export function CodeEditor({
   onRun,
   onSubmit,
 }: CodeEditorProps) {
+  const modelPath = modelScope ? `${modelScope}/${filePath}` : filePath;
   const onRunRef = useRef(onRun);
   const onSubmitRef = useRef(onSubmit);
+  const latestRef = useRef({ readOnly, onChange, modelPath });
+  const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
   onRunRef.current = onRun;
   onSubmitRef.current = onSubmit;
+  latestRef.current = { readOnly, onChange, modelPath };
 
   useEffect(() => {
     registerPHPLaravelProvider();
@@ -61,6 +67,8 @@ export function CodeEditor({
   const tabSize = lang === 'php' ? 4 : 2;
 
   const handleMount: OnMount = (editor, m) => {
+    editorRef.current = editor;
+
     // Ctrl+Space (Windows/Linux/macOS) & Cmd+Space manual IntelliSense trigger
     editor.addCommand(m.KeyMod.WinCtrl | m.KeyCode.Space, () => {
       editor.trigger('keyboard', 'editor.action.triggerSuggest', {});
@@ -71,7 +79,7 @@ export function CodeEditor({
     editor.addCommand(
       m.KeyCode.Tab,
       () => {
-        if (readOnly) return;
+        if (latestRef.current.readOnly) return;
         applySmartTab(editor);
       },
       'editorTextFocus && !suggestWidgetVisible'
@@ -100,14 +108,19 @@ export function CodeEditor({
   return (
     <Editor
       height="100%"
-      path={filePath}
+      path={modelPath}
       language={lang}
       value={value}
       theme={theme === 'dark' ? 'webtech-dark' : 'webtech-light'}
-      onChange={(next) => {
-        if (!readOnly && next !== undefined) {
-          onChange(next);
+      onChange={(next, ev) => {
+        const cur = latestRef.current;
+        if (cur.readOnly || next === undefined || ev?.isFlush) return;
+        const activeUriPath = editorRef.current?.getModel()?.uri.path || '';
+        const expectedSuffix = cur.modelPath.startsWith('/') ? cur.modelPath : `/${cur.modelPath}`;
+        if (activeUriPath && activeUriPath !== cur.modelPath && !activeUriPath.endsWith(expectedSuffix)) {
+          return;
         }
+        cur.onChange(next);
       }}
       onMount={handleMount}
       options={{

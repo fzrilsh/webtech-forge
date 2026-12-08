@@ -81,6 +81,7 @@ export function ChallengePage({ theme }: ChallengePageProps) {
   }, [id]);
 
   const handleChangeFile = (path: string, content: string) => {
+    if (challenge && !challenge.editableFiles.includes(path)) return;
     setFiles((prev) => {
       const next = { ...prev, [path]: content };
       if (challenge) {
@@ -530,6 +531,7 @@ export function ChallengePage({ theme }: ChallengePageProps) {
       <section style={{ minHeight: 0, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         {challenge.workspaceType === 'sql-ide' && (
           <SqlWorkspace
+            key={challenge.id}
             challenge={challenge}
             files={files}
             theme={theme}
@@ -545,6 +547,7 @@ export function ChallengePage({ theme }: ChallengePageProps) {
 
         {challenge.workspaceType === 'http-client' && (
           <HttpWorkspace
+            key={challenge.id}
             challenge={challenge}
             theme={theme}
             submitting={submitting}
@@ -554,6 +557,7 @@ export function ChallengePage({ theme }: ChallengePageProps) {
 
         {challenge.workspaceType === 'multi-file-ide' && (
           <MultiFileWorkspace
+            key={challenge.id}
             challenge={challenge}
             files={files}
             theme={theme}
@@ -566,6 +570,7 @@ export function ChallengePage({ theme }: ChallengePageProps) {
 
         {challenge.workspaceType === 'sandpack-react' && (
           <ReactPreviewWorkspace
+            key={challenge.id}
             challenge={challenge}
             files={files}
             theme={theme}

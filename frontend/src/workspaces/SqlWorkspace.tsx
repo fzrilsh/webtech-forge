@@ -209,6 +209,7 @@ export function SqlWorkspace({
       <div style={{ flex: 1, minHeight: 240 }}>
         <CodeEditor
           filePath={mainFile}
+          modelScope={challenge.id}
           value={files[mainFile] || ''}
           theme={theme}
           sqlSchema={challenge.editorHints?.schema}

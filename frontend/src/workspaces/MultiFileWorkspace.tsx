@@ -132,10 +132,15 @@ export function MultiFileWorkspace({
         {activeTab && (
           <CodeEditor
             filePath={activeTab.path}
+            modelScope={challenge.id}
             value={currentContent}
             readOnly={activeTab.readOnly}
             theme={theme}
-            onChange={(val) => onChangeFile(activeTab.path, val)}
+            onChange={(val) => {
+              if (!activeTab.readOnly) {
+                onChangeFile(activeTab.path, val);
+              }
+            }}
             onSubmit={onSubmit}
           />
         )}
