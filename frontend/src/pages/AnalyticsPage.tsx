@@ -141,14 +141,14 @@ export function AnalyticsPage() {
 
   if (loading || (!isMentor && !data)) {
     return (
-      <main style={{ maxWidth: 1020, margin: '0 auto', padding: '36px 24px', color: 'var(--text-secondary)' }}>
+      <main className="analytics-main" style={{ color: 'var(--text-secondary)' }}>
         {isMentor ? 'Memuat rekap siswa dan kelas...' : 'Memuat analitik belajar Anda...'}
       </main>
     );
   }
 
   return (
-    <main style={{ maxWidth: 1020, margin: '0 auto', padding: '32px 24px 64px' }}>
+    <main className="analytics-main">
       <div style={{ marginBottom: 24 }}>
         <h1 style={{ margin: '0 0 6px', fontSize: 22, fontWeight: 650 }}>
           {isMentor ? 'Rekap Siswa & Manajemen Kelas' : 'Analitik Belajar Anda'}
@@ -198,15 +198,8 @@ export function AnalyticsPage() {
           </section>
 
           {/* Module & Topic Mastery */}
-          <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 18 }}>
-            <div
-              style={{
-                backgroundColor: 'var(--bg-panel)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 'var(--radius-lg)',
-                padding: 22,
-              }}
-            >
+          <section className="analytics-grid-2">
+            <div className="analytics-card">
               <h2 style={{ margin: '0 0 16px', fontSize: 16, fontWeight: 650 }}>Progres per Bagian</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 {data.modules.map((m) => {
@@ -234,14 +227,7 @@ export function AnalyticsPage() {
               </div>
             </div>
 
-            <div
-              style={{
-                backgroundColor: 'var(--bg-panel)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 'var(--radius-lg)',
-                padding: 22,
-              }}
-            >
+            <div className="analytics-card">
               <h2 style={{ margin: '0 0 16px', fontSize: 16, fontWeight: 650 }}>Penguasaan per Topik</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {data.topics.slice(0, 8).map((t) => (
@@ -271,14 +257,7 @@ export function AnalyticsPage() {
           </section>
 
           {/* Weak Criteria Patterns */}
-          <section
-            style={{
-              backgroundColor: 'var(--bg-panel)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 22,
-            }}
-          >
+          <section className="analytics-card">
             <h2 style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 650 }}>Bagian yang Perlu Dilatih Lagi</h2>
             <p style={{ margin: '0 0 16px', fontSize: 13.5, color: 'var(--text-secondary)' }}>
               Pola kesalahan yang paling sering muncul dari percobaan Anda sebelumnya.
@@ -332,14 +311,7 @@ export function AnalyticsPage() {
           </section>
 
           {/* Score Trend + Recent Attempts */}
-          <section
-            style={{
-              backgroundColor: 'var(--bg-panel)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 22,
-            }}
-          >
+          <section className="analytics-card">
             <h2 style={{ margin: '0 0 14px', fontSize: 16, fontWeight: 650 }}>Perkembangan Skor & Percobaan Terakhir</h2>
             {data.scoreTimeline.length > 1 && <ScoreTrendChart points={data.scoreTimeline} />}
 
@@ -392,15 +364,7 @@ export function AnalyticsPage() {
       ) : (
         /* Mentor & Admin View inside Analitik */
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <section
-            style={{
-              backgroundColor: 'var(--bg-panel)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 22,
-              overflowX: 'auto',
-            }}
-          >
+          <section className="analytics-card" style={{ overflowX: 'auto' }}>
             <h2 style={{ margin: '0 0 14px', fontSize: 16, fontWeight: 650 }}>Rekap Progres & Akun Siswa</h2>
             {studentErr && <p className="field-error" style={{ margin: '0 0 12px' }}>{studentErr}</p>}
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
@@ -473,14 +437,7 @@ export function AnalyticsPage() {
             </table>
           </section>
 
-          <section
-            style={{
-              backgroundColor: 'var(--bg-panel)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: 'var(--radius-lg)',
-              padding: 22,
-            }}
-          >
+          <section className="analytics-card">
             <h2 style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 650 }}>Kelola Kode Undangan Kelas</h2>
 
             <form
@@ -494,7 +451,7 @@ export function AnalyticsPage() {
                 placeholder="Kode (mis. LKS2026B)"
                 value={newCode}
                 onChange={(e) => setNewCode(e.target.value.toUpperCase())}
-                style={{ width: 170, fontFamily: 'var(--font-mono)' }}
+                style={{ flex: '1 1 140px', minWidth: 140, fontFamily: 'var(--font-mono)' }}
               />
               <input
                 type="text"
@@ -502,7 +459,7 @@ export function AnalyticsPage() {
                 placeholder="Keterangan kelas / angkatan"
                 value={newLabel}
                 onChange={(e) => setNewLabel(e.target.value)}
-                style={{ flex: 1, minWidth: 200 }}
+                style={{ flex: '2 1 180px', minWidth: 180 }}
               />
               <input
                 type="number"
@@ -511,7 +468,7 @@ export function AnalyticsPage() {
                 placeholder="Kuota (0 = bebas)"
                 value={newMaxUses}
                 onChange={(e) => setNewMaxUses(e.target.value)}
-                style={{ width: 130 }}
+                style={{ flex: '1 1 110px', minWidth: 110 }}
               />
               <button type="submit" className="btn btn-primary">
                 <Plus size={14} />

@@ -140,28 +140,17 @@ export function SqlWorkspace({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* Editor Toolbar */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '8px 14px',
-          backgroundColor: 'var(--bg-panel)',
-          borderBottom: '1px solid var(--border-subtle)',
-          gap: 10,
-          flexWrap: 'wrap',
-        }}
-      >
+      <div className="workspace-toolbar" style={{ padding: '8px 14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ fontSize: 13, fontFamily: 'var(--font-mono)', color: 'var(--text-primary)' }}>
             {mainFile}
           </span>
-          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+          <span className="editor-shortcut-hint" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
             Ctrl+Space saran kode · Ctrl+Enter jalankan
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           {hasSandboxFeature && (
             <button
               type="button"

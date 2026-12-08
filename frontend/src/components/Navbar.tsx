@@ -16,63 +16,32 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
   const isAnalytics = location.pathname.startsWith('/analytics');
 
   return (
-    <header
-      style={{
-        height: 56,
-        backgroundColor: 'var(--bg-panel)',
-        borderBottom: '1px solid var(--border-subtle)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '0 24px',
-        position: 'sticky',
-        top: 0,
-        zIndex: 30,
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
-        <Link
-          to="/"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            color: 'var(--text-primary)',
-            fontWeight: 650,
-            fontSize: 15,
-            letterSpacing: '-0.01em',
-            textDecoration: 'none',
-          }}
-        >
+    <header className="app-navbar">
+      <div className="app-navbar-left">
+        <Link to="/" className="app-navbar-brand">
           <Terminal size={18} color="var(--accent)" />
           <span>WebTech Forge</span>
         </Link>
 
-        <nav aria-label="Navigasi utama" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <nav aria-label="Navigasi utama" className="app-navbar-nav">
           <Link
             to="/"
+            className="app-navbar-nav-link"
             style={{
-              padding: '6px 12px',
-              borderRadius: 'var(--radius-sm)',
-              fontSize: 13.5,
               fontWeight: isDashboard ? 600 : 500,
               color: isDashboard ? 'var(--text-primary)' : 'var(--text-secondary)',
               backgroundColor: isDashboard ? 'var(--bg-elevated)' : 'transparent',
-              textDecoration: 'none',
             }}
           >
             Dashboard
           </Link>
           <Link
             to="/analytics"
+            className="app-navbar-nav-link"
             style={{
-              padding: '6px 12px',
-              borderRadius: 'var(--radius-sm)',
-              fontSize: 13.5,
               fontWeight: isAnalytics ? 600 : 500,
               color: isAnalytics ? 'var(--text-primary)' : 'var(--text-secondary)',
               backgroundColor: isAnalytics ? 'var(--bg-elevated)' : 'transparent',
-              textDecoration: 'none',
             }}
           >
             Analitik
@@ -80,7 +49,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
         </nav>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <div className="app-navbar-right">
         <button
           type="button"
           className="btn btn-ghost"
@@ -94,23 +63,16 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
 
         {user && (
           <>
-            <span
-              style={{
-                fontSize: 13.5,
-                color: 'var(--text-secondary)',
-                paddingRight: 4,
-              }}
-            >
-              {user.name}
-            </span>
+            <span className="navbar-username">{user.name}</span>
             <button
               type="button"
               className="btn btn-secondary"
+              aria-label="Keluar"
               onClick={() => void logout()}
               style={{ padding: '6px 12px', fontSize: 13 }}
             >
               <LogOut size={14} />
-              <span>Keluar</span>
+              <span className="navbar-logout-text">Keluar</span>
             </button>
           </>
         )}

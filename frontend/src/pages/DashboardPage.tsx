@@ -39,7 +39,7 @@ export function DashboardPage() {
 
   if (loading) {
     return (
-      <main style={{ maxWidth: 960, margin: '0 auto', padding: '36px 24px', color: 'var(--text-secondary)' }}>
+      <main className="dashboard-main" style={{ color: 'var(--text-secondary)' }}>
         Memuat materi belajar...
       </main>
     );
@@ -47,7 +47,7 @@ export function DashboardPage() {
 
   if (error || !summary || !course) {
     return (
-      <main style={{ maxWidth: 960, margin: '0 auto', padding: '36px 24px', color: 'var(--status-fail)' }}>
+      <main className="dashboard-main" style={{ color: 'var(--status-fail)' }}>
         {error || 'Belum ada materi yang dipublikasikan.'}
       </main>
     );
@@ -58,40 +58,22 @@ export function DashboardPage() {
     : 0;
 
   return (
-    <main style={{ maxWidth: 960, margin: '0 auto', padding: '32px 24px 64px' }}>
+    <main className="dashboard-main">
       {/* Welcome & Continue Learning Hero (clean, no badges, no AI slop) */}
-      <section
-        style={{
-          backgroundColor: 'var(--bg-panel)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: 'var(--radius-lg)',
-          padding: 28,
-          marginBottom: 28,
-        }}
-      >
+      <section className="dashboard-hero">
         <p style={{ margin: '0 0 6px', fontSize: 13.5, color: 'var(--text-secondary)' }}>
           Halo, {user?.name}
         </p>
-        <h1 style={{ margin: '0 0 8px', fontSize: 22, fontWeight: 650, letterSpacing: '-0.01em' }}>
+        <h1 className="dashboard-hero-title">
           {course.title}
         </h1>
         <p style={{ margin: '0 0 22px', fontSize: 14.5, color: 'var(--text-secondary)', maxWidth: 680 }}>
           {course.description}
         </p>
 
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 16,
-            paddingTop: 18,
-            borderTop: '1px solid var(--border-subtle)',
-          }}
-        >
-          <div style={{ flex: 1, minWidth: 240 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 8 }}>
+        <div className="dashboard-hero-progress">
+          <div style={{ flex: '1 1 220px', minWidth: 0, width: '100%' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, fontSize: 13, marginBottom: 8 }}>
               <span style={{ color: 'var(--text-secondary)' }}>Progres Keseluruhan</span>
               <span style={{ fontWeight: 600 }}>
                 {summary.completedChallenges} dari {summary.totalChallenges} latihan tuntas ({pct}%)
@@ -119,8 +101,7 @@ export function DashboardPage() {
           {summary.nextChallengeId && (
             <Link
               to={`/challenges/${summary.nextChallengeId}`}
-              className="btn btn-primary"
-              style={{ textDecoration: 'none', padding: '10px 18px' }}
+              className="btn btn-primary dashboard-cta"
             >
               <span>Lanjutkan Belajar: {summary.nextChallengeTitle}</span>
               <ArrowRight size={15} />
@@ -130,14 +111,7 @@ export function DashboardPage() {
       </section>
 
       {/* Curriculum Modules List (Collapsible) */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 14,
-        }}
-      >
+      <div className="dashboard-section-head">
         <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--text-secondary)' }}>
           Daftar Materi ({course.modules.length} Bagian)
         </h2>
@@ -184,6 +158,7 @@ export function DashboardPage() {
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={panelId}
+                className="module-card-header"
                 onClick={() =>
                   setExpandedIds((prev) => ({
                     ...prev,
@@ -191,18 +166,7 @@ export function DashboardPage() {
                   }))
                 }
                 style={{
-                  width: '100%',
-                  textAlign: 'left',
-                  background: 'transparent',
-                  border: 'none',
                   borderBottom: isOpen ? '1px solid var(--border-subtle)' : 'none',
-                  padding: '18px 22px',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 16,
-                  cursor: 'pointer',
-                  color: 'inherit',
                 }}
               >
                 <div style={{ minWidth: 0 }}>
@@ -216,8 +180,8 @@ export function DashboardPage() {
                     {mod.description}
                   </p>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
-                  <span style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+                  <span className="module-card-count">
                     {doneCount}/{mod.challenges.length} selesai
                   </span>
                   <ChevronDown
@@ -248,26 +212,20 @@ export function DashboardPage() {
                       <Link
                         key={chl.id}
                         to={`/challenges/${chl.id}`}
+                        className="challenge-row"
                         style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          padding: '14px 22px',
                           borderTop: cIdx === 0 ? 'none' : '1px solid var(--border-subtle)',
-                          color: 'var(--text-primary)',
-                          textDecoration: 'none',
-                          gap: 16,
                         }}
                       >
-                        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                          <div style={{ paddingTop: 2 }}>
+                        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, minWidth: 0 }}>
+                          <div style={{ paddingTop: 2, flexShrink: 0 }}>
                             {chl.isCompleted ? (
                               <CheckCircle2 size={17} color="var(--status-pass)" />
                             ) : (
                               <Circle size={17} color="var(--text-muted)" />
                             )}
                           </div>
-                          <div>
+                          <div style={{ minWidth: 0 }}>
                             <div style={{ fontSize: 14.5, fontWeight: 550 }}>{chl.title}</div>
                             <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2 }}>
                               {chl.summary}
@@ -275,8 +233,8 @@ export function DashboardPage() {
                           </div>
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
-                          <span style={{ fontSize: 13, color: statusColor, fontWeight: 500 }}>
+                        <div className="challenge-row-status">
+                          <span style={{ color: statusColor }}>
                             {statusText}
                           </span>
                           <ChevronRight size={16} color="var(--text-muted)" />

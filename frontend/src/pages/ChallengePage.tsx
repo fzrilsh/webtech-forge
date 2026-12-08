@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { ArrowLeft, ArrowRight, CheckCircle2, XCircle } from 'lucide-react';
 import { apiRequest, ApiError, subscribeSubmission } from '../lib/api';
+import { useAuth } from '../lib/authContext';
 import { SqlWorkspace } from '../workspaces/SqlWorkspace';
 import { HttpWorkspace } from '../workspaces/HttpWorkspace';
 import { MultiFileWorkspace } from '../workspaces/MultiFileWorkspace';
@@ -16,6 +17,7 @@ interface ChallengePageProps {
 
 export function ChallengePage({ theme }: ChallengePageProps) {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
   const [challenge, setChallenge] = useState<ChallengeDetail | null>(null);
   const [files, setFiles] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
@@ -30,7 +32,8 @@ export function ChallengePage({ theme }: ChallengePageProps) {
   const [saveNote, setSaveNote] = useState('');
 
   const unsubRef = useRef<(() => void) | null>(null);
-  const draftTimerRef = useRef<number | null>(null);
+
+  const draftKeyFor = (challengeId: string) => `wtf_draft_${user?.id || 'guest'}_${challengeId}`;
 
   useEffect(() => {
     if (!id) return;
@@ -52,19 +55,28 @@ export function ChallengePage({ theme }: ChallengePageProps) {
         setChallenge(ch);
         setSubmissions(sRes.submissions);
 
-        // Merge starterFiles <- draftFiles <- localStorage draft
-        let localDraft: Record<string, string> | null = null;
+        // Merge starterFiles <- localStorage draft only (per-user scoped)
+        const filteredLocalDraft: Record<string, string> = {};
         try {
-          const raw = localStorage.getItem(`wtf_draft_${ch.id}`);
-          if (raw) localDraft = JSON.parse(raw) as Record<string, string>;
+          const raw = localStorage.getItem(draftKeyFor(ch.id));
+          if (raw) {
+            const parsed = JSON.parse(raw) as unknown;
+            if (parsed && typeof parsed === 'object') {
+              for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+                if (ch.editableFiles.includes(k) && typeof v === 'string') {
+                  filteredLocalDraft[k] = v;
+                }
+              }
+            }
+          }
         } catch {
           // ignore
         }
         setFiles({
           ...ch.starterFiles,
-          ...(ch.draftFiles || {}),
-          ...(localDraft || {}),
+          ...filteredLocalDraft,
         });
+        setSaveNote(Object.keys(filteredLocalDraft).length > 0 ? 'Draft lokal dimuat' : '');
       } catch (err) {
         if (active) setError(err instanceof ApiError ? err.message : 'Gagal memuat latihan.');
       } finally {
@@ -76,9 +88,8 @@ export function ChallengePage({ theme }: ChallengePageProps) {
     return () => {
       active = false;
       unsubRef.current?.();
-      if (draftTimerRef.current) window.clearTimeout(draftTimerRef.current);
     };
-  }, [id]);
+  }, [id, user?.id]);
 
   const handleChangeFile = (path: string, content: string) => {
     if (challenge && !challenge.editableFiles.includes(path)) return;
@@ -86,17 +97,17 @@ export function ChallengePage({ theme }: ChallengePageProps) {
       const next = { ...prev, [path]: content };
       if (challenge) {
         try {
-          localStorage.setItem(`wtf_draft_${challenge.id}`, JSON.stringify(next));
+          const editableSnapshot: Record<string, string> = {};
+          for (const key of challenge.editableFiles) {
+            if (typeof next[key] === 'string') {
+              editableSnapshot[key] = next[key];
+            }
+          }
+          localStorage.setItem(draftKeyFor(challenge.id), JSON.stringify(editableSnapshot));
+          setSaveNote('Tersimpan otomatis di perangkat');
         } catch {
           // ignore
         }
-        if (draftTimerRef.current) window.clearTimeout(draftTimerRef.current);
-        draftTimerRef.current = window.setTimeout(() => {
-          void apiRequest(`/api/challenges/${challenge.id}/draft`, {
-            method: 'PUT',
-            body: JSON.stringify({ files: next }),
-          }).then(() => setSaveNote('Tersimpan')).catch(() => {});
-        }, 1200);
       }
       return next;
     });
@@ -107,14 +118,12 @@ export function ChallengePage({ theme }: ChallengePageProps) {
     const resetCopy = { ...challenge.starterFiles };
     setFiles(resetCopy);
     try {
+      localStorage.removeItem(draftKeyFor(challenge.id));
       localStorage.removeItem(`wtf_draft_${challenge.id}`);
     } catch {
       // ignore
     }
-    void apiRequest(`/api/challenges/${challenge.id}/draft`, {
-      method: 'PUT',
-      body: JSON.stringify({ files: resetCopy }),
-    });
+    setSaveNote('Dikembalikan ke kode awal');
   };
 
   const handleRun = async () => {
@@ -231,35 +240,10 @@ export function ChallengePage({ theme }: ChallengePageProps) {
   }
 
   return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'minmax(280px, 38%) minmax(0, 1fr)',
-        height: 'calc(100vh - 56px)',
-        overflow: 'hidden',
-      }}
-    >
+    <div className="challenge-layout">
       {/* Left Pane: Materi, Penilaian, Riwayat */}
-      <aside
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          borderRight: '1px solid var(--border-subtle)',
-          backgroundColor: 'var(--bg-panel)',
-          minHeight: 0,
-          minWidth: 0,
-        }}
-      >
-        <div
-          style={{
-            padding: '12px 18px',
-            borderBottom: '1px solid var(--border-subtle)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 12,
-          }}
-        >
+      <aside className="challenge-sidebar">
+        <div className="challenge-sidebar-topbar">
           <Link
             to="/"
             style={{
@@ -277,14 +261,7 @@ export function ChallengePage({ theme }: ChallengePageProps) {
         </div>
 
         {/* Left Tabs */}
-        <div
-          style={{
-            display: 'flex',
-            borderBottom: '1px solid var(--border-subtle)',
-            padding: '0 18px',
-            gap: 18,
-          }}
-        >
+        <div className="challenge-left-tabs">
           {[
             { id: 'materi', label: 'Materi & Tugas' },
             { id: 'hasil', label: 'Hasil Pemeriksaan' },
@@ -313,7 +290,7 @@ export function ChallengePage({ theme }: ChallengePageProps) {
         </div>
 
         {/* Left Content Area */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '18px 20px' }}>
+        <div className="challenge-sidebar-body">
           {leftTab === 'materi' && (
             <div className="lesson-prose">
               <div style={{ fontSize: 12.5, color: 'var(--text-muted)', marginBottom: 4 }}>
@@ -528,7 +505,7 @@ export function ChallengePage({ theme }: ChallengePageProps) {
       </aside>
 
       {/* Right Pane: Workspace Registry */}
-      <section style={{ minHeight: 0, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+      <section className="challenge-workspace">
         {challenge.workspaceType === 'sql-ide' && (
           <SqlWorkspace
             key={challenge.id}

@@ -226,18 +226,8 @@ export function ReactPreviewWorkspace({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* Top Tabs + Submit */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          backgroundColor: 'var(--bg-panel)',
-          borderBottom: '1px solid var(--border-subtle)',
-          paddingRight: 12,
-          gap: 10,
-        }}
-      >
-        <div style={{ display: 'flex', overflowX: 'auto', flex: 1 }}>
+      <div className="workspace-toolbar">
+        <div className="workspace-tabs">
           {allTabs.map((tab) => {
             const isActive = activeTab?.path === tab.path;
             return (
@@ -267,7 +257,7 @@ export function ReactPreviewWorkspace({
           })}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="workspace-actions">
           <button
             type="button"
             className="btn btn-ghost"

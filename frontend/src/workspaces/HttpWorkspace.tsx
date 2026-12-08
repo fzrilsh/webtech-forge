@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Send, RotateCcw, KeyRound, CheckCircle2 } from 'lucide-react';
 import { CodeEditor } from '../components/editor/CodeEditor';
+import { useAuth } from '../lib/authContext';
 import type { ChallengeDetail } from '../types/api';
 
 interface HttpWorkspaceProps {
@@ -17,17 +18,51 @@ interface MockResponse {
 }
 
 export function HttpWorkspace({ challenge, theme, submitting, onSubmit }: HttpWorkspaceProps) {
+  const { user } = useAuth();
   const preset = challenge.publicConfig?.httpPreset;
-  const [method, setMethod] = useState(preset?.defaultMethod || 'GET');
-  const [path, setPath] = useState(preset?.defaultPath || '/books');
-  const [authHeader, setAuthHeader] = useState('');
-  const [savedToken, setSavedToken] = useState('');
-  const [body, setBody] = useState(preset?.defaultBody || '{}');
+  const draftKey = `wtf_http_draft_${user?.id || 'guest'}_${challenge.id}`;
+
+  const readSavedDraft = () => {
+    try {
+      const raw = localStorage.getItem(draftKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<{
+          method: string;
+          path: string;
+          authHeader: string;
+          savedToken: string;
+          body: string;
+        }>;
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return null;
+  };
+
+  const initialDraft = readSavedDraft();
+  const [method, setMethod] = useState(initialDraft?.method ?? preset?.defaultMethod ?? 'GET');
+  const [path, setPath] = useState(initialDraft?.path ?? preset?.defaultPath ?? '/books');
+  const [authHeader, setAuthHeader] = useState(initialDraft?.authHeader ?? '');
+  const [savedToken, setSavedToken] = useState(initialDraft?.savedToken ?? '');
+  const [body, setBody] = useState(initialDraft?.body ?? preset?.defaultBody ?? '{}');
   const [sending, setSending] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [response, setResponse] = useState<MockResponse | null>(null);
   const [history, setHistory] = useState<Array<{ method: string; path: string; status: number }>>([]);
   const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        draftKey,
+        JSON.stringify({ method, path, authHeader, savedToken, body })
+      );
+    } catch {
+      // ignore
+    }
+  }, [draftKey, method, path, authHeader, savedToken, body]);
 
   const handleSendRequest = async () => {
     setSending(true);
@@ -73,6 +108,14 @@ export function HttpWorkspace({ challenge, theme, submitting, onSubmit }: HttpWo
       setHistory([]);
       setSavedToken('');
       setAuthHeader('');
+      setMethod(preset?.defaultMethod || 'GET');
+      setPath(preset?.defaultPath || '/books');
+      setBody(preset?.defaultBody || '{}');
+      try {
+        localStorage.removeItem(draftKey);
+      } catch {
+        // ignore
+      }
     } finally {
       setResetting(false);
     }
@@ -117,7 +160,7 @@ export function HttpWorkspace({ challenge, theme, submitting, onSubmit }: HttpWo
           })}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <button
             type="button"
             className="btn btn-ghost"
@@ -142,21 +185,13 @@ export function HttpWorkspace({ challenge, theme, submitting, onSubmit }: HttpWo
       </div>
 
       {/* Request URL Bar */}
-      <div
-        style={{
-          display: 'flex',
-          gap: 8,
-          padding: '12px 14px',
-          backgroundColor: 'var(--bg-canvas)',
-          borderBottom: '1px solid var(--border-subtle)',
-        }}
-      >
+      <div className="http-url-bar">
         <select
           aria-label="HTTP Method"
           className="field-input"
           value={method}
           onChange={(e) => setMethod(e.target.value)}
-          style={{ width: 115, fontFamily: 'var(--font-mono)', fontWeight: 600 }}
+          style={{ width: 105, flexShrink: 0, fontFamily: 'var(--font-mono)', fontWeight: 600 }}
         >
           <option value="GET">GET</option>
           <option value="POST">POST</option>
@@ -171,12 +206,12 @@ export function HttpWorkspace({ challenge, theme, submitting, onSubmit }: HttpWo
           value={path}
           onChange={(e) => setPath(e.target.value)}
           placeholder="/books"
-          style={{ flex: 1, fontFamily: 'var(--font-mono)' }}
+          style={{ flex: '1 1 160px', minWidth: 160, fontFamily: 'var(--font-mono)' }}
         />
 
         <button
           type="button"
-          className="btn btn-primary"
+          className="btn btn-primary http-send-btn"
           disabled={sending}
           onClick={() => void handleSendRequest()}
         >

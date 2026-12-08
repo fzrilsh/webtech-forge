@@ -43,18 +43,8 @@ export function MultiFileWorkspace({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* File Tabs + Actions */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          backgroundColor: 'var(--bg-panel)',
-          borderBottom: '1px solid var(--border-subtle)',
-          paddingRight: 12,
-          gap: 10,
-        }}
-      >
-        <div style={{ display: 'flex', overflowX: 'auto', flex: 1 }}>
+      <div className="workspace-toolbar">
+        <div className="workspace-tabs">
           {allTabs.map((tab) => {
             const isActive = activeTab?.path === tab.path;
             const label = tab.path.split('/').slice(-2).join('/');
@@ -86,7 +76,7 @@ export function MultiFileWorkspace({
           })}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+        <div className="workspace-actions">
           <button
             type="button"
             className="btn btn-ghost"
@@ -110,22 +100,13 @@ export function MultiFileWorkspace({
       </div>
 
       {/* Sub-bar with full path & shortcut hint */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '5px 14px',
-          backgroundColor: 'var(--bg-canvas)',
-          borderBottom: '1px solid var(--border-subtle)',
-          fontSize: 12,
-          color: 'var(--text-muted)',
-        }}
-      >
-        <span style={{ fontFamily: 'var(--font-mono)' }}>
+      <div className="workspace-subbar">
+        <span style={{ fontFamily: 'var(--font-mono)', overflowWrap: 'anywhere' }}>
           {activeTab?.path} {activeTab?.readOnly ? '(Hanya-Baca)' : ''}
         </span>
-        <span>Ctrl+Space saran method · Tab indent otomatis · Ctrl+Shift+Enter periksa</span>
+        <span className="editor-shortcut-hint">
+          Ctrl+Space saran method · Tab indent otomatis · Ctrl+Shift+Enter periksa
+        </span>
       </div>
 
       <div style={{ flex: 1, minHeight: 320 }}>
