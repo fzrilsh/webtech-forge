@@ -210,3 +210,31 @@ export interface AnalyticsResponse {
     createdAt: string;
   }>;
 }
+
+export interface StudentDetailResponse {
+  student: {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    isActive: boolean;
+    createdAt: string;
+    updatedAt: string;
+    activeSessions: number;
+    lastSubmissionAt: string | null;
+    inviteCode: {
+      id: string;
+      code: string;
+      label: string;
+      isActive: boolean;
+    } | null;
+  };
+  sandbox: {
+    databaseName: string;
+    dbUsername: string;
+    sizeBytes: number;
+    createdAt: string;
+    lastAccessedAt: string;
+  } | null;
+  analytics: AnalyticsResponse;
+}

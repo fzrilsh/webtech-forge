@@ -124,3 +124,5 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_unique_active_sandbox_per_user
     WHERE status = 'active';
 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_code_id UUID REFERENCES invite_codes(id) ON DELETE SET NULL;
+CREATE INDEX IF NOT EXISTS idx_users_invite_code_id ON users (invite_code_id);

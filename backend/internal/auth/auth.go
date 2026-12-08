@@ -192,10 +192,10 @@ func (s *Service) HandleRegister(w http.ResponseWriter, r *http.Request) {
 
 	var user models.User
 	err = tx.QueryRow(ctx, `
-		INSERT INTO users (name, email, password_hash, role, is_active)
-		VALUES ($1, $2, $3, 'student', TRUE)
+		INSERT INTO users (name, email, password_hash, role, is_active, invite_code_id)
+		VALUES ($1, $2, $3, 'student', TRUE, $4)
 		RETURNING id, name, email, role, is_active, created_at
-	`, req.Name, req.Email, string(hash)).Scan(&user.ID, &user.Name, &user.Email, &user.Role, &user.IsActive, &user.CreatedAt)
+	`, req.Name, req.Email, string(hash), inviteID).Scan(&user.ID, &user.Name, &user.Email, &user.Role, &user.IsActive, &user.CreatedAt)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Gagal membuat akun baru.")
 		return

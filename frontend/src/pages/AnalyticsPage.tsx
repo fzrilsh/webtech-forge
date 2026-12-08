@@ -2,15 +2,19 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Plus, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { StudentDetailModal } from '../components/StudentDetailModal';
 import { apiRequest, ApiError } from '../lib/api';
 import { useAuth } from '../lib/authContext';
 import type { AnalyticsResponse } from '../types/api';
 
-interface MentorStudent {
+interface StudentActionTarget {
   id: string;
   name: string;
   email: string;
   isActive: boolean;
+}
+
+interface MentorStudent extends StudentActionTarget {
   completed: number;
   totalChallenges: number;
   avgScore: number;
@@ -41,7 +45,9 @@ export function AnalyticsPage() {
   const [inviteErr, setInviteErr] = useState('');
   const [studentErr, setStudentErr] = useState('');
   const [studentBusyId, setStudentBusyId] = useState<string | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<MentorStudent | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<StudentActionTarget | null>(null);
+  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+  const [detailRefreshTick, setDetailRefreshTick] = useState(0);
 
   const loadPersonal = async () => {
     try {
@@ -105,7 +111,7 @@ export function AnalyticsPage() {
     await loadMentorData();
   };
 
-  const handleToggleStudentStatus = async (st: MentorStudent) => {
+  const handleToggleStudentStatus = async (st: StudentActionTarget) => {
     setStudentErr('');
     setStudentBusyId(st.id);
     try {
@@ -114,6 +120,7 @@ export function AnalyticsPage() {
         body: JSON.stringify({ isActive: !st.isActive }),
       });
       await loadMentorData();
+      setDetailRefreshTick((t) => t + 1);
     } catch (err) {
       setStudentErr(err instanceof ApiError ? err.message : 'Gagal memperbarui status akun.');
     } finally {
@@ -131,6 +138,9 @@ export function AnalyticsPage() {
       await apiRequest(`/api/admin/students/${target.id}`, {
         method: 'DELETE',
       });
+      if (selectedStudentId === target.id) {
+        setSelectedStudentId(null);
+      }
       await loadMentorData();
     } catch (err) {
       setStudentErr(err instanceof ApiError ? err.message : 'Gagal menghapus akun siswa.');
@@ -365,7 +375,10 @@ export function AnalyticsPage() {
         /* Mentor & Admin View inside Analitik */
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <section className="analytics-card" style={{ overflowX: 'auto' }}>
-            <h2 style={{ margin: '0 0 14px', fontSize: 16, fontWeight: 650 }}>Rekap Progres & Akun Siswa</h2>
+            <h2 style={{ margin: '0 0 4px', fontSize: 16, fontWeight: 650 }}>Rekap Progres & Akun Siswa</h2>
+            <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--text-secondary)' }}>
+              Klik nama peserta didik untuk melihat detail akun, kode undangan pendaftaran, dan progres belajar.
+            </p>
             {studentErr && <p className="field-error" style={{ margin: '0 0 12px' }}>{studentErr}</p>}
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
               <thead>
@@ -384,7 +397,15 @@ export function AnalyticsPage() {
                   const busy = studentBusyId === st.id;
                   return (
                     <tr key={st.id} style={{ borderBottom: '1px solid var(--border-subtle)', opacity: st.isActive ? 1 : 0.72 }}>
-                      <td style={{ padding: '10px' }}>{st.name}</td>
+                      <td style={{ padding: '10px' }}>
+                        <button
+                          type="button"
+                          className="student-name-btn"
+                          onClick={() => setSelectedStudentId(st.id)}
+                        >
+                          {st.name}
+                        </button>
+                      </td>
                       <td style={{ padding: '10px', color: 'var(--text-secondary)' }}>{st.email}</td>
                       <td style={{ padding: '10px' }}>{st.completed} / {st.totalChallenges}</td>
                       <td style={{ padding: '10px', fontWeight: 600 }}>{st.avgScore}</td>
@@ -514,6 +535,15 @@ export function AnalyticsPage() {
           </section>
         </div>
       )}
+
+      <StudentDetailModal
+        studentId={selectedStudentId}
+        busy={Boolean(selectedStudentId && studentBusyId === selectedStudentId)}
+        refreshTick={detailRefreshTick}
+        onClose={() => setSelectedStudentId(null)}
+        onToggleStatus={handleToggleStudentStatus}
+        onRequestDelete={(st) => setDeleteTarget(st)}
+      />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

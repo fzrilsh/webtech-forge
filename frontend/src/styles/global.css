@@ -700,4 +700,87 @@ dialog::backdrop {
   .analytics-card {
     padding: 16px;
   }
+
+  .student-detail-header,
+  .student-detail-body,
+  .student-detail-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .student-detail-kv-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Admin Student Detail Modal & Trigger */
+.student-name-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+
+.student-name-btn:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+dialog.student-detail-dialog:modal {
+  max-width: 680px;
+  width: calc(100% - 24px);
+  max-height: min(86vh, 780px);
+  padding: 0;
+  overflow: hidden;
+}
+
+dialog.student-detail-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.student-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.student-detail-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1;
+  min-height: 0;
+}
+
+.student-detail-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 22px;
+  border-top: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  flex-shrink: 0;
+}
+
+.student-detail-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
 }

@@ -32,8 +32,15 @@ func NewHandler(db *pgxpool.Pool, sandboxDestroyer SandboxDestroyer) *Handler {
 
 func (h *Handler) HandleMyAnalytics(w http.ResponseWriter, r *http.Request) {
 	user, _ := auth.UserFromContext(r.Context())
-	ctx := r.Context()
+	result, err := h.computeUserAnalytics(r.Context(), user.ID)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	httputil.JSON(w, http.StatusOK, result)
+}
 
+func (h *Handler) computeUserAnalytics(ctx context.Context, userID string) (map[string]any, error) {
 	// 1. Challenge progress & module breakdown
 	rows, err := h.db.Query(ctx, `
 		SELECT
@@ -48,10 +55,9 @@ func (h *Handler) HandleMyAnalytics(w http.ResponseWriter, r *http.Request) {
 		WHERE c.is_published = TRUE
 		GROUP BY m.id, m.title, m.order_index, ch.id, ch.title, ch.max_score, ch.topic_tags, ch.order_index
 		ORDER BY m.order_index ASC, ch.order_index ASC
-	`, user.ID)
+	`, userID)
 	if err != nil {
-		httputil.Error(w, http.StatusInternalServerError, "Gagal menghitung analitik belajar Anda.")
-		return
+		return nil, errors.New("Gagal menghitung analitik belajar.")
 	}
 	defer rows.Close()
 
@@ -161,10 +167,9 @@ func (h *Handler) HandleMyAnalytics(w http.ResponseWriter, r *http.Request) {
 		WHERE s.user_id = $1
 		ORDER BY s.created_at DESC
 		LIMIT 40
-	`, user.ID)
+	`, userID)
 	if err != nil {
-		httputil.Error(w, http.StatusInternalServerError, "Gagal memuat riwayat percobaan.")
-		return
+		return nil, errors.New("Gagal memuat riwayat percobaan.")
 	}
 	defer subRows.Close()
 
@@ -262,7 +267,7 @@ func (h *Handler) HandleMyAnalytics(w http.ResponseWriter, r *http.Request) {
 		avgBest = bestScoreSum / attemptedChallenges
 	}
 
-	httputil.JSON(w, http.StatusOK, map[string]any{
+	return map[string]any{
 		"summary": map[string]any{
 			"totalChallenges":     totalChallenges,
 			"completedChallenges": completedChallenges,
@@ -276,7 +281,7 @@ func (h *Handler) HandleMyAnalytics(w http.ResponseWriter, r *http.Request) {
 		"weakPatterns":   weakList,
 		"scoreTimeline":  timeline,
 		"recentAttempts": recent,
-	})
+	}, nil
 }
 
 func (h *Handler) HandleMentorAnalytics(w http.ResponseWriter, r *http.Request) {
@@ -293,15 +298,18 @@ func (h *Handler) HandleMentorAnalytics(w http.ResponseWriter, r *http.Request) 
 		)
 		SELECT
 			u.id, u.name, u.email, u.is_active, u.created_at,
+			COALESCE(ic.code, '') AS invite_code,
+			COALESCE(ic.label, '') AS invite_label,
 			COUNT(b.challenge_id) FILTER (WHERE b.best_score >= ch.max_score) AS completed,
 			COALESCE(ROUND(AVG(b.best_score)), 0)::int AS avg_score,
 			COALESCE(SUM(b.attempts), 0)::int AS total_attempts,
 			(SELECT cnt FROM total_chl) AS total_challenges
 		FROM users u
+		LEFT JOIN invite_codes ic ON ic.id = u.invite_code_id
 		LEFT JOIN best_per_challenge b ON b.user_id = u.id
 		LEFT JOIN challenges ch ON ch.id = b.challenge_id
 		WHERE u.role = 'student'
-		GROUP BY u.id
+		GROUP BY u.id, ic.code, ic.label
 		ORDER BY u.is_active DESC, completed DESC, avg_score DESC, u.name ASC
 	`)
 	if err != nil {
@@ -312,16 +320,18 @@ func (h *Handler) HandleMentorAnalytics(w http.ResponseWriter, r *http.Request) 
 
 	students := make([]map[string]any, 0)
 	for rows.Next() {
-		var id, name, email string
+		var id, name, email, inviteCode, inviteLabel string
 		var isActive bool
 		var createdAt time.Time
 		var completed, avgScore, totalAttempts, totalChallenges int
-		if rows.Scan(&id, &name, &email, &isActive, &createdAt, &completed, &avgScore, &totalAttempts, &totalChallenges) == nil {
+		if rows.Scan(&id, &name, &email, &isActive, &createdAt, &inviteCode, &inviteLabel, &completed, &avgScore, &totalAttempts, &totalChallenges) == nil {
 			students = append(students, map[string]any{
 				"id":              id,
 				"name":            name,
 				"email":           email,
 				"isActive":        isActive,
+				"inviteCode":      inviteCode,
+				"inviteLabel":     inviteLabel,
 				"completed":       completed,
 				"totalChallenges": totalChallenges,
 				"avgScore":        avgScore,
@@ -333,6 +343,103 @@ func (h *Handler) HandleMentorAnalytics(w http.ResponseWriter, r *http.Request) 
 
 	httputil.JSON(w, http.StatusOK, map[string]any{
 		"students": students,
+	})
+}
+
+func (h *Handler) HandleGetStudentDetail(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	ctx := r.Context()
+
+	var studentID, name, email, role string
+	var isActive bool
+	var createdAt, updatedAt time.Time
+	var inviteID, inviteCode, inviteLabel *string
+	var inviteActive *bool
+	var activeSessions int
+	var lastSubmissionAt *time.Time
+
+	err := h.db.QueryRow(ctx, `
+		SELECT
+			u.id, u.name, u.email, u.role, u.is_active, u.created_at, u.updated_at,
+			ic.id, ic.code, ic.label, ic.is_active,
+			(SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.expires_at > NOW())::int AS active_sessions,
+			(SELECT MAX(sub.created_at) FROM submissions sub WHERE sub.user_id = u.id) AS last_submission_at
+		FROM users u
+		LEFT JOIN invite_codes ic ON ic.id = u.invite_code_id
+		WHERE u.id::text = $1 AND u.role = 'student'
+	`, id).Scan(
+		&studentID, &name, &email, &role, &isActive, &createdAt, &updatedAt,
+		&inviteID, &inviteCode, &inviteLabel, &inviteActive,
+		&activeSessions, &lastSubmissionAt,
+	)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			httputil.Error(w, http.StatusNotFound, "Akun peserta didik tidak ditemukan.")
+			return
+		}
+		httputil.Error(w, http.StatusInternalServerError, "Gagal memuat detail akun peserta didik.")
+		return
+	}
+
+	var invitePayload any
+	if inviteID != nil && inviteCode != nil {
+		labelVal := ""
+		if inviteLabel != nil {
+			labelVal = *inviteLabel
+		}
+		activeVal := false
+		if inviteActive != nil {
+			activeVal = *inviteActive
+		}
+		invitePayload = map[string]any{
+			"id":       *inviteID,
+			"code":     *inviteCode,
+			"label":    labelVal,
+			"isActive": activeVal,
+		}
+	}
+
+	var sandboxPayload any
+	var dbName, dbUser string
+	var sizeBytes int64
+	var sbCreatedAt, sbLastAccessed time.Time
+	sbErr := h.db.QueryRow(ctx, `
+		SELECT resource_identifier, db_username, size_bytes, created_at, last_accessed_at
+		FROM user_sandboxes
+		WHERE user_id = $1 AND provider_type = 'mysql_phpmyadmin' AND status = 'active'
+		LIMIT 1
+	`, studentID).Scan(&dbName, &dbUser, &sizeBytes, &sbCreatedAt, &sbLastAccessed)
+	if sbErr == nil {
+		sandboxPayload = map[string]any{
+			"databaseName":   dbName,
+			"dbUsername":     dbUser,
+			"sizeBytes":      sizeBytes,
+			"createdAt":      sbCreatedAt,
+			"lastAccessedAt": sbLastAccessed,
+		}
+	}
+
+	analyticsData, err := h.computeUserAnalytics(ctx, studentID)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	httputil.JSON(w, http.StatusOK, map[string]any{
+		"student": map[string]any{
+			"id":               studentID,
+			"name":             name,
+			"email":            email,
+			"role":             role,
+			"isActive":         isActive,
+			"createdAt":        createdAt,
+			"updatedAt":        updatedAt,
+			"activeSessions":   activeSessions,
+			"lastSubmissionAt": lastSubmissionAt,
+			"inviteCode":       invitePayload,
+		},
+		"sandbox":   sandboxPayload,
+		"analytics": analyticsData,
 	})
 }
 

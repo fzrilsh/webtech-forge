@@ -166,6 +166,7 @@ func main() {
 			priv.Group(func(mentor chi.Router) {
 				mentor.Use(authSvc.RequireRoles("mentor", "admin"))
 				mentor.Get("/mentor/analytics", analyticsHandler.HandleMentorAnalytics)
+				mentor.Get("/admin/students/{id}", analyticsHandler.HandleGetStudentDetail)
 				mentor.Patch("/admin/students/{id}", analyticsHandler.HandleToggleStudentStatus)
 				mentor.Delete("/admin/students/{id}", analyticsHandler.HandleDeleteStudent)
 				mentor.Get("/admin/invite-codes", analyticsHandler.HandleListInviteCodes)
